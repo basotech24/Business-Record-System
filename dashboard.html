@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - BASOTECH BOS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/v12.css">
+  <link rel="stylesheet" href="assets/css/dashboard-v2.css">
+<link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body>
+<script src="assets/js/app.js"></script>
+<script>enforce();layout('dashboard')</script>
+<div class="print-header"><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class="bos-dashboard">
+  <header class="dash-head-v2">
+    <div class="dash-heading">
+      <div class="eyebrow">BUSINESS OVERVIEW</div>
+      <h1 id="welcomeTitle">Welcome back</h1>
+      <p>Here is what is happening in your business.</p>
+    </div>
+    <div class="dash-head-actions">
+      <span class="business-state"><i></i> Business <b id="bizStatus">OPEN</b></span>
+      <button class="btn secondary small" onclick="location.href='notifications.html'">Notifications <span id="heroNotif"></span></button>
+      <button class="btn small" onclick="location.href='add-record.html'">＋ Add record</button>
+    </div>
+  </header>
+
+  <div class="dash-toolbar">
+    <div><strong>Performance snapshot</strong><span id="periodCaption">Today</span></div>
+    <label class="period-picker">Period
+      <select id="dashPeriod" onchange="renderDashboard()">
+        <option value="today">Today</option>
+        <option value="7">Last 7 days</option>
+        <option value="30">Last 30 days</option>
+        <option value="all">All time</option>
+      </select>
+    </label>
+  </div>
+
+  <section class="dash-kpis" aria-label="Business statistics">
+    <article class="dash-kpi"><div class="kpi-top"><span>Sales</span><span class="kpi-symbol blue">₦</span></div><strong id="kpiSales">₦0</strong><small id="kpiSalesMeta">Amount charged</small></article>
+    <article class="dash-kpi"><div class="kpi-top"><span>Net profit</span><span class="kpi-symbol green">↗</span></div><strong id="kpiProfit">₦0</strong><small>Sales less recorded costs and expenses</small></article>
+    <article class="dash-kpi"><div class="kpi-top"><span>Expenses</span><span class="kpi-symbol orange">−</span></div><strong id="kpiExpenses">₦0</strong><small>Service costs and business expenses</small></article>
+    <article class="dash-kpi"><div class="kpi-top"><span>Outstanding</span><span class="kpi-symbol red">!</span></div><strong id="kpiDebt">₦0</strong><small>Unpaid customer balances</small></article>
+    <article class="dash-kpi"><div class="kpi-top"><span>Jobs recorded</span><span class="kpi-symbol violet">▤</span></div><strong id="kpiJobs">0</strong><small id="kpiJobsMeta">Transactions</small></article>
+  </section>
+
+  <section class="dash-main-grid">
+    <article class="dash-panel dash-chart-panel">
+      <div class="panel-heading"><div><h2>Sales trend</h2><p>Daily sales for the selected period</p></div><a href="records.html">View records →</a></div>
+      <div id="salesTrend" class="sales-trend"></div>
+      <div class="chart-key"><span><i class="key-sales"></i> Sales</span><span><i class="key-profit"></i> Profit</span></div>
+    </article>
+    <article class="dash-panel">
+      <div class="panel-heading"><div><h2>Payment breakdown</h2><p>Based on money received</p></div></div>
+      <div class="payment-summary"><div id="paymentDonutV2" class="payment-ring-v2"><div><strong id="paymentTotal">₦0</strong><small>Received</small></div></div><div id="paymentBreakdown" class="payment-rows"></div></div>
+    </article>
+  </section>
+
+  <section class="dash-lower-grid">
+    <article class="dash-panel">
+      <div class="panel-heading"><div><h2>Top services</h2><p>Most requested services</p></div><a href="services.html">Manage services →</a></div>
+      <div id="topServicesV2" class="rank-list"></div>
+    </article>
+    <article class="dash-panel">
+      <div class="panel-heading"><div><h2>Business alerts</h2><p>Items that may need attention</p></div></div>
+      <div id="businessAlertsV2" class="alert-list-v2"></div>
+    </article>
+  </section>
+
+  <section class="dash-panel recent-panel">
+    <div class="panel-heading"><div><h2>Recent transactions</h2><p>Latest records saved in this browser</p></div><a href="records.html">Open all records →</a></div>
+    <div class="recent-table-wrap"><table class="recent-table"><thead><tr><th>Receipt</th><th>Customer</th><th>Service</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead><tbody id="recentTransactionsV2"></tbody></table></div>
+  </section>
+
+  <section class="dash-shortcuts">
+    <a href="add-record.html"><span>＋</span><b>New record</b><small>Record a sale or service</small></a>
+    <a href="expenses.html"><span>₦</span><b>Add expense</b><small>Record business spending</small></a>
+    <a href="customers.html"><span>♙</span><b>Customers</b><small>View customers and balances</small></a>
+    <a href="reports.html"><span>▥</span><b>Reports</b><small>Review and print reports</small></a>
+    <a href="inventory.html"><span>▦</span><b>Inventory</b><small>Check available stock</small></a>
+    <a href="backup.html"><span>⇧</span><b>Backup data</b><small>Protect your business records</small></a>
+  </section>
+  <div class="dash-footer-line"><span id="dashboardUpdated">Dashboard data is read from your saved business records.</span><button class="btn secondary small" onclick="toggleBusinessDay()" id="businessDayBtn">Close business day</button></div>
+</div>
+
+<script>endLayout();
+const dashMoney=n=>money(Number(n||0));
+const dashDateValue=v=>{if(!v)return null;let d=new Date(v);return Number.isNaN(d.getTime())?null:d;};
+const dashDayKey=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const dashEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dashSum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)||0),0);
+const dashDateLabel=d=>d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'});
+function dashRecordsInRange(records,period){const now=new Date();const today=dashDayKey(now);if(period==='all')return records;if(period==='today')return records.filter(r=>{const d=dashDateValue(r.time);return d&&dashDayKey(d)===today});const days=Number(period);const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(days-1));return records.filter(r=>{const d=dashDateValue(r.time);return d&&d>=start&&d<=now});}
+function renderDashboard(){
+  const records=load('records',[]).filter(r=>!r.deleted), expenses=load('expenses'), customers=load('customers'), inventory=load('inventory'), tasks=load('tasks'), registrations=load('registrations'), notifications=load('notifications');
+  const period=document.getElementById('dashPeriod')?.value||'today';const selected=dashRecordsInRange(records,period);const selectedExpenses=dashRecordsInRange(expenses,period);
+  const sales=dashSum(selected,r=>r.amount);const serviceCosts=dashSum(selected,r=>r.totalExpense);const otherExpenses=dashSum(selectedExpenses,e=>e.amount);const expenseTotal=serviceCosts+otherExpenses;const profit=sales-expenseTotal;const debt=dashSum(records,r=>r.balance);const received=dashSum(selected,r=>r.paid);const periodName=period==='today'?'Today':period==='all'?'All time':`Last ${period} days`;
+  document.getElementById('periodCaption').textContent=periodName;document.getElementById('kpiSales').textContent=dashMoney(sales);document.getElementById('kpiProfit').textContent=dashMoney(profit);document.getElementById('kpiExpenses').textContent=dashMoney(expenseTotal);document.getElementById('kpiDebt').textContent=dashMoney(debt);document.getElementById('kpiJobs').textContent=selected.length.toLocaleString();document.getElementById('kpiSalesMeta').textContent=`${dashMoney(received)} received`;document.getElementById('kpiJobsMeta').textContent=`${selected.reduce((n,r)=>n+Number(r.qty||1),0).toLocaleString()} service units`;
+  // Sales and profit trend: seven daily columns for short periods; monthly buckets for all-time view.
+  let buckets=[];if(period==='all'){const byMonth={};selected.forEach(r=>{const d=dashDateValue(r.time);if(!d)return;const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;if(!byMonth[key])byMonth[key]={label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),sales:0,profit:0};byMonth[key].sales+=Number(r.amount||0);byMonth[key].profit+=Number(r.amount||0)-Number(r.totalExpense||0)});selectedExpenses.forEach(e=>{const d=dashDateValue(e.time);if(!d)return;const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;if(!byMonth[key])byMonth[key]={label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),sales:0,profit:0};byMonth[key].profit-=Number(e.amount||0)});buckets=Object.values(byMonth).slice(-8);}else{const count=period==='today'?1:Number(period);for(let i=count-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=dashDayKey(d);const rows=selected.filter(r=>{const x=dashDateValue(r.time);return x&&dashDayKey(x)===key});buckets.push({label:period==='today'?'Today':dashDateLabel(d),sales:dashSum(rows,r=>r.amount),profit:dashSum(rows,r=>Number(r.amount||0)-Number(r.totalExpense||0))-dashSum(selectedExpenses.filter(e=>{const x=dashDateValue(e.time);return x&&dashDayKey(x)===key}),e=>e.amount)})}}
+  const max=Math.max(1,...buckets.map(b=>b.sales));document.getElementById('salesTrend').innerHTML=buckets.length?buckets.map(b=>`<div class="trend-column"><div class="trend-bars"><span class="trend-sales" style="height:${Math.max(3,b.sales/max*100)}%" title="Sales ${dashMoney(b.sales)}"></span><span class="trend-profit" style="height:${Math.max(2,Math.max(0,b.profit)/max*100)}%" title="Profit ${dashMoney(b.profit)}"></span></div><small>${dashEsc(b.label)}</small><b>${dashMoney(b.sales)}</b></div>`).join(''):'<p class="empty-state">No transactions in this period.</p>';
+  // Payment method values are based on amount actually received, not transaction counts.
+  const payments={};selected.forEach(r=>{const key=r.payment||'Other';payments[key]=(payments[key]||0)+Number(r.paid||0)});const paymentEntries=Object.entries(payments).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const paymentColors=['#2563eb','#0f9f6e','#f59e0b','#8b5cf6','#64748b'];const payTotal=paymentEntries.reduce((n,x)=>n+x[1],0);let cursor=0;const segments=paymentEntries.map((x,i)=>{const start=cursor;cursor+=payTotal?x[1]/payTotal*100:0;return `${paymentColors[i%paymentColors.length]} ${start}% ${cursor}%`});document.getElementById('paymentTotal').textContent=dashMoney(payTotal);document.getElementById('paymentDonutV2').style.background=payTotal?`conic-gradient(${segments.join(',')})`:'conic-gradient(#e5e7eb 0 100%)';document.getElementById('paymentBreakdown').innerHTML=paymentEntries.length?paymentEntries.map((x,i)=>`<div class="payment-row"><span><i style="background:${paymentColors[i%paymentColors.length]}"></i><b class="payment-method-name">${dashEsc(x[0])}</b></span><span class="payment-amounts"><b>${dashMoney(x[1])}</b><small>${payTotal?Math.round(x[1]/payTotal*100):0}%</small></span></div>`).join(''):'<p class="empty-state">No payments received in this period.</p>';
+  const serviceMap={};selected.forEach(r=>{const key=r.service||'Unspecified';serviceMap[key]=(serviceMap[key]||0)+1});const top=Object.entries(serviceMap).sort((a,b)=>b[1]-a[1]).slice(0,5);const topMax=Math.max(1,...top.map(x=>x[1]));document.getElementById('topServicesV2').innerHTML=top.length?top.map((x,i)=>`<div class="rank-row"><span class="rank-number">${i+1}</span><div class="rank-info"><div><b>${dashEsc(x[0])}</b><small>${x[1]} jobs</small></div><div class="rank-track"><i style="width:${x[1]/topMax*100}%"></i></div></div></div>`).join(''):'<p class="empty-state">No services recorded in this period.</p>';
+  const low=inventory.filter(i=>Number(i.qty)<=Number(i.min));const pendingRegs=registrations.filter(r=>(r.status||'').toLowerCase()==='pending').length;const pendingTasks=tasks.filter(t=>!['Completed','Approved'].includes(t.status)).length;const overdue=tasks.filter(t=>t.dueDate&&new Date(t.dueDate)<new Date()&&!['Completed','Approved'].includes(t.status)).length;const alerts=[];if(low.length)alerts.push({type:'warning',title:`${low.length} low-stock item${low.length===1?'':'s'}`,detail:'Review inventory levels.',url:'inventory.html'});if(debt>0)alerts.push({type:'danger',title:`${dashMoney(debt)} outstanding balance`,detail:`${customers.filter(c=>Number(c.debt)>0).length} customer account(s) may need follow-up.`,url:'customers.html'});if(pendingRegs)alerts.push({type:'info',title:`${pendingRegs} staff registration${pendingRegs===1?'':'s'} pending`,detail:'Review staff applications.',url:'admin.html'});if(pendingTasks)alerts.push({type:'info',title:`${pendingTasks} task${pendingTasks===1?'':'s'} still open`,detail:overdue?`${overdue} overdue task(s).`:'Check task progress.',url:'tasks.html'});document.getElementById('businessAlertsV2').innerHTML=alerts.length?alerts.map(a=>`<a class="business-alert ${a.type}" href="${a.url}"><i></i><span><b>${dashEsc(a.title)}</b><small>${dashEsc(a.detail)}</small></span><em>→</em></a>`).join(''):'<div class="all-clear"><b>All clear</b><span>No pending business alerts were found.</span></div>';
+  const recent=[...records].sort((a,b)=>(dashDateValue(b.time)?.getTime()||0)-(dashDateValue(a.time)?.getTime()||0)).slice(0,7);document.getElementById('recentTransactionsV2').innerHTML=recent.length?recent.map(r=>`<tr><td>${dashEsc(r.receipt||'—')}</td><td>${dashEsc(r.customer||'Walk-in')}</td><td>${dashEsc(r.service||'—')}</td><td>${dashEsc(r.time||'—')}</td><td><b>${dashMoney(r.amount)}</b></td><td>${dashEsc(r.payment||'—')}</td><td><span class="status-pill ${Number(r.balance)>0?'due':'paid'}">${Number(r.balance)>0?'Balance due':'Paid'}</span></td></tr>`).join(''):'<tr><td colspan="7" class="empty-state">No transactions have been recorded yet.</td></tr>';
+  const isOpen=typeof isBusinessOpen==='function'?isBusinessOpen():true;document.getElementById('bizStatus').textContent=isOpen?'ACTIVE':'CLOSED';document.getElementById('businessDayBtn').textContent=isOpen?'Close business day':'Reopen business day';document.getElementById('businessDayBtn').className=isOpen?'btn secondary small':'btn green small';document.getElementById('heroNotif').textContent=notifications.filter(n=>!n.read).length||'';
+}
+const dashUser=current()||{};document.getElementById('welcomeTitle').textContent=`Welcome, ${dashUser.name||'User'}`;renderDashboard();
+</script>
+<script src="assets/js/v12.js"></script>
+</body></html>

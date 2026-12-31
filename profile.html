@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Profile Pro</title><link rel='stylesheet' href='assets/css/style.css'>
+<style>
+.profile-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-bottom:18px}.profile-banner{background:linear-gradient(135deg,rgba(21,94,239,.12),rgba(15,159,110,.09));border:1px solid var(--border);border-radius:28px;padding:24px;box-shadow:var(--shadow);display:flex;gap:18px;align-items:center}.avatar-xl{width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:white;font-size:38px;font-weight:900;box-shadow:var(--shadow);overflow:hidden}.avatar-xl img{width:100%;height:100%;object-fit:cover}.profile-banner h1{margin:0 0 5px;font-size:34px}.profile-badges{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.profile-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.profile-card{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:20px}.profile-card h2{margin:0 0 14px}.profile-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.profile-form label{font-size:13px;color:var(--muted);font-weight:900}.profile-form input,.profile-form select,.profile-form textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);margin-top:6px}.profile-form textarea{min-height:90px}.span2{grid-column:1/-1}.security-list,.activity-list,.doc-list{display:grid;gap:10px}.security-list div,.activity-list div,.doc-list div{border:1px solid var(--border);background:var(--bg);border-radius:16px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.staff-id{background:linear-gradient(135deg,#0b1220,#155eef);border-radius:24px;color:white;padding:20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}.staff-id:after{content:'BASOTECH';position:absolute;right:-20px;bottom:4px;font-size:54px;font-weight:900;opacity:.08}.staff-id .id-row{display:flex;justify-content:space-between;gap:18px;align-items:center}.qrbox{width:78px;height:78px;background:repeating-linear-gradient(45deg,#fff 0 5px,#111827 5px 9px);border:5px solid white;border-radius:12px}.profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.mini-stat{text-align:left}.mini-stat b{font-size:24px;display:block}.mini-stat span{font-size:13px;color:var(--muted);font-weight:800}@media(max-width:1000px){.profile-hero,.profile-grid,.profile-grid-3,.profile-form{grid-template-columns:1fr}.profile-banner{display:grid;text-align:left}.span2{grid-column:auto}}@media print{.topbar,.sidebar,.no-print,.profile-actions{display:none!important}.print-header{display:block!important}.main{margin:0!important}.content{padding:0!important}.profile-card,.profile-banner{box-shadow:none!important}}
+</style><link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head><body><script src='assets/js/app.js'></script><script>enforce();layout('profile')</script><div class='print-header'><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class='profile-hero'>
+  <div class='profile-banner'>
+    <div class='avatar-xl' id='profileAvatar'>👤</div>
+    <div>
+      <h1>User Profile Center</h1>
+      <p class='muted'>Manage your identity, work profile, security, activity, staff ID and personal preferences.</p>
+      <div class='profile-badges'><span class='badge status-paid' id='badgeName'>User</span><span class='badge status-pending' id='badgeRole'>Role</span><span class='badge green'>Active Account</span></div>
+    </div>
+  </div>
+  <div class='staff-id'>
+    <div class='id-row'><div><small>BASOTECH DIGITAL STAFF ID</small><h2 id='idName'>User</h2><p id='idRole'>Role</p><p id='idEmp'>EMP-0000</p></div><div class='qrbox'></div></div>
+    <div class='profile-actions no-print'><button class='btn' onclick='printProfile()'>🖨 Print Profile</button><button class='btn secondary' onclick='viewStaffId()'>🪪 View ID</button></div>
+  </div>
+</div>
+
+<div class='stats' id='profileStats'></div>
+
+<div class='profile-grid'>
+  <div class='profile-card'>
+    <h2>👤 Personal & Contact Information</h2>
+    <div class='profile-form'>
+      <label>Full Name<input id='fullName'></label>
+      <label>Username<input id='usernameField' readonly></label>
+      <label>Phone Number<input id='phoneField'></label>
+      <label>Email<input id='emailField'></label>
+      <label>Address<input id='addressField'></label>
+      <label>Department<input id='departmentField' placeholder='ICT / Operations'></label>
+      <label>Position<input id='positionField' placeholder='Staff / Admin'></label>
+      <label>Gender<select id='genderField'><option></option><option>Male</option><option>Female</option></select></label>
+      <label>Date of Birth<input type='date' id='dobField'></label>
+      <label>Nationality<input id='nationalityField' value='Nigeria'></label>
+      <label>State<input id='stateField'></label>
+      <label>LGA<input id='lgaField'></label>
+      <label class='span2'>Bio / About Me<textarea id='bioField'></textarea></label>
+      <label class='span2'>Profile Photo<input type='file' id='photoField' accept='image/*'></label>
+    </div>
+    <div class='profile-actions no-print'><button class='btn' onclick='saveProfilePro()'>💾 Save Profile</button><button class='btn secondary' onclick='loadProfilePro()'>↻ Reload</button></div>
+  </div>
+
+  <div class='profile-card'>
+    <h2>🧑‍💼 Employment & Emergency Details</h2>
+    <div class='profile-form'>
+      <label>Employee ID<input id='employeeIdField' readonly></label>
+      <label>Employment Status<input id='employmentStatusField' value='Active' readonly></label>
+      <label>Employment Date<input type='date' id='employmentDateField'></label>
+      <label>Branch<input id='branchField' placeholder='Main Branch'></label>
+      <label>Supervisor<input id='supervisorField'></label>
+      <label>Salary Type<select id='salaryTypeField'><option>Monthly</option><option>Weekly</option><option>Daily</option></select></label>
+      <label>Emergency Contact<input id='emergencyContactField'></label>
+      <label>Emergency Phone<input id='emergencyPhoneField'></label>
+      <label class='span2'>Guarantor / Reference<textarea id='guarantorField'></textarea></label>
+      <label class='span2'>Education<textarea id='educationField'></textarea></label>
+      <label class='span2'>Skills<textarea id='skillsField'></textarea></label>
+      <label class='span2'>Work Experience<textarea id='experienceField'></textarea></label>
+    </div>
+  </div>
+</div>
+
+<div class='profile-grid'>
+  <div class='profile-card'>
+    <h2>🔐 Security Center</h2>
+    <div class='profile-form'>
+      <label>Current Password<input type='password' id='currentPassword'></label>
+      <label>New Password<input type='password' id='newPassword'></label>
+    </div>
+    <div class='profile-actions no-print'><button class='btn red' onclick='changePasswordPro()'>🔑 Change Password</button><button class='btn secondary' onclick='showAlert("info","Session Info","Current device session is active and protected by local browser storage.")'>🧩 Current Session</button></div>
+    <div class='security-list' id='securityList'></div>
+  </div>
+
+  <div class='profile-card'>
+    <h2>⚙️ Preferences</h2>
+    <div class='profile-form'>
+      <label>Theme<select id='prefTheme'><option value='light'>Light</option><option value='dark'>Dark</option></select></label>
+      <label>Language<select id='prefLang'><option>English</option><option>Hausa</option></select></label>
+      <label>Notifications<select id='prefNotif'><option>Enabled</option><option>Important Only</option><option>Disabled</option></select></label>
+      <label>Dashboard View<select id='prefDash'><option>Business Owner</option><option>Staff Workspace</option><option>Compact</option></select></label>
+    </div>
+    <div class='profile-actions no-print'><button class='btn' onclick='savePreferencesPro()'>Save Preferences</button></div>
+  </div>
+</div>
+
+<div class='profile-grid-3'>
+  <div class='profile-card'><h2>📈 My Performance</h2><div id='perfBox' class='summary-box'></div></div>
+  <div class='profile-card'><h2>🕘 Activity History</h2><div id='activityBox' class='activity-list'></div></div>
+  <div class='profile-card'><h2>📁 My Documents</h2><div class='profile-form'><label>Document Title<input id='docTitle'></label><label>Type<select id='docType'><option>CV</option><option>Certificate</option><option>ID Card</option><option>Employment Letter</option><option>Other</option></select></label></div><div class='profile-actions no-print'><button class='btn secondary' onclick='addProfileDocument()'>Add Document Note</button></div><div id='docBox' class='doc-list'></div></div>
+</div>
+
+<script>
+endLayout();
+function ensureUserProfile(){let u=current(); if(!u)return null; let users=load('users'); let x=users.find(a=>a.id===u.id)||users.find(a=>a.username===u.username); if(!x){x=u; users.push(x)} x.profile=x.profile||{}; x.employeeId=x.employeeId||('EMP-'+(x.id||gid()).toString().replace(/[^a-z0-9]/gi,'').slice(-5).toUpperCase()); save('users',users); save('session',x); return x;}
+function loadProfilePro(){let u=ensureUserProfile(); if(!u)return; let p=u.profile||{}; fullName.value=u.name||''; usernameField.value=u.username||''; phoneField.value=u.phone||p.phone||''; emailField.value=u.email||p.email||''; addressField.value=u.address||p.address||''; departmentField.value=p.department||''; positionField.value=p.position||u.role||''; genderField.value=p.gender||''; dobField.value=p.dob||''; nationalityField.value=p.nationality||'Nigeria'; stateField.value=p.state||''; lgaField.value=p.lga||''; bioField.value=p.bio||u.bio||''; employeeIdField.value=u.employeeId; employmentDateField.value=p.employmentDate||''; branchField.value=p.branch||'Main Branch'; supervisorField.value=p.supervisor||''; salaryTypeField.value=p.salaryType||'Monthly'; emergencyContactField.value=p.emergencyContact||''; emergencyPhoneField.value=p.emergencyPhone||''; guarantorField.value=p.guarantor||''; educationField.value=p.education||''; skillsField.value=p.skills||''; experienceField.value=p.experience||''; prefTheme.value=localStorage.getItem(APP+'_theme')||'light'; prefLang.value=p.language||'English'; prefNotif.value=p.notifications||'Enabled'; prefDash.value=p.dashboardView||'Business Owner'; badgeName.textContent=u.name||'User'; badgeRole.textContent=(u.role||'staff').toUpperCase(); idName.textContent=u.name||'User'; idRole.textContent=(u.role||'staff').toUpperCase(); idEmp.textContent=u.employeeId; if(p.photo){profileAvatar.innerHTML='<img src="'+p.photo+'">'}else{profileAvatar.textContent=(u.name||'U').charAt(0).toUpperCase()} renderProfileStats(); renderSecurity(); renderPerformance(); renderActivity(); renderDocs();}
+function saveProfilePro(){let u=ensureUserProfile(); let users=load('users'); let x=users.find(a=>a.id===u.id)||u; x.name=fullName.value.trim()||x.name; x.phone=phoneField.value; x.email=emailField.value; x.address=addressField.value; x.profile=Object.assign(x.profile||{},{department:departmentField.value,position:positionField.value,gender:genderField.value,dob:dobField.value,nationality:nationalityField.value,state:stateField.value,lga:lgaField.value,bio:bioField.value,employmentDate:employmentDateField.value,branch:branchField.value,supervisor:supervisorField.value,salaryType:salaryTypeField.value,emergencyContact:emergencyContactField.value,emergencyPhone:emergencyPhoneField.value,guarantor:guarantorField.value,education:educationField.value,skills:skillsField.value,experience:experienceField.value,language:prefLang.value,notifications:prefNotif.value,dashboardView:prefDash.value}); const file=photoField.files&&photoField.files[0]; const finish=()=>{save('users',users);save('session',x);log('Profile updated','Profile',x.name);showAlert('success','Profile Saved','Your profile information has been updated.');loadProfilePro();}; if(file){let r=new FileReader(); r.onload=e=>{x.profile.photo=e.target.result; finish()}; r.readAsDataURL(file)}else finish();}
+function changePasswordPro(){let u=ensureUserProfile(); if(!currentPassword.value||!newPassword.value){showAlert('error','Missing Password','Enter current and new password.');return} if(currentPassword.value!==u.password){showAlert('error','Wrong Password','Current password is incorrect.');return} let users=load('users'); let x=users.find(a=>a.id===u.id); x.password=newPassword.value; save('users',users); save('session',x); log('Password changed','Profile',x.name); notify('Password Changed','Your password was changed successfully.','success',x.username); currentPassword.value='';newPassword.value=''; showAlert('success','Password Changed','Your password has been changed successfully.');}
+function savePreferencesPro(){let u=ensureUserProfile(); let users=load('users'); let x=users.find(a=>a.id===u.id); x.profile=x.profile||{}; x.profile.language=prefLang.value; x.profile.notifications=prefNotif.value; x.profile.dashboardView=prefDash.value; localStorage.setItem(APP+'_theme',prefTheme.value); if(prefTheme.value==='dark')document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark'); save('users',users);save('session',x); log('Preferences updated','Profile'); showAlert('success','Preferences Saved','Your preferences have been saved.');}
+function profileMine(arr){let u=current(); return arr.filter(x=>x.staff===u.name||x.addedBy===u.name||x.user===u.name||x.assignedTo===u.name||x.customer===u.name||x.name===u.name)}
+function renderProfileStats(){let u=current(); let records=load('records',[]).filter(r=>!r.deleted).filter(r=>r.staff===u.name); let tasks=load('tasks').filter(t=>t.assignedTo===u.name); let payroll=load('payroll').filter(p=>p.staff===u.name); profileStats.innerHTML=`<div class='stat'><span>👤 Role</span><b>${(u.role||'staff').toUpperCase()}</b></div><div class='stat'><span>📅 Member Since</span><b>${new Date(u.createdAt||Date.now()).toLocaleDateString()}</b></div><div class='stat'><span>📋 My Records</span><b>${records.length}</b></div><div class='stat'><span>✅ My Tasks</span><b>${tasks.length}</b></div><div class='stat'><span>💰 Month Salary</span><b>${money(payroll.reduce((a,b)=>a+Number(b.net||b.netSalary||0),0))}</b></div><div class='stat'><span>🔐 Account</span><b>Active</b></div>`}
+function renderSecurity(){let u=current(); let aud=load('audit').filter(a=>a.user===u.name && (a.module==='Auth'||a.module==='Profile')).slice(0,5); securityList.innerHTML=(aud.length?aud:[{time:new Date().toLocaleString(),action:'Current session active',status:'Success'}]).map(a=>`<div><span><b>${a.action}</b><br><small class='muted'>${a.time}</small></span><span class='badge ${a.status==='Failed'?'bad':'green'}'>${a.status||'Success'}</span></div>`).join('')}
+function renderPerformance(){let u=current(); let records=load('records',[]).filter(r=>!r.deleted).filter(r=>r.staff===u.name); let tasks=load('tasks').filter(t=>t.assignedTo===u.name); let sales=records.reduce((a,b)=>a+Number(b.amount||b.collect||0),0); let profit=records.reduce((a,b)=>a+Number(b.profit||0),0); perfBox.innerHTML=`<div><span>Records Entered</span><b>${records.length}</b></div><div><span>Sales Generated</span><b>${money(sales)}</b></div><div><span>Profit Generated</span><b class='good-text'>${money(profit)}</b></div><div><span>Tasks Completed</span><b>${tasks.filter(t=>/complete/i.test(t.status||'')).length}</b></div><div><span>Performance Rating</span><b>${records.length+tasks.length>5?'Excellent':'Good'}</b></div>`}
+function renderActivity(){let u=current(); let aud=load('audit').filter(a=>a.user===u.name).slice(0,8); activityBox.innerHTML=(aud.length?aud:[{action:'No recent activity yet',module:'Profile',time:new Date().toLocaleString()}]).map(a=>`<div><span><b>${a.action}</b><br><small class='muted'>${a.module} • ${a.time}</small></span></div>`).join('')}
+function addProfileDocument(){let u=current(); if(!docTitle.value.trim()){showAlert('error','Missing Title','Enter document title.');return} let docs=load('documents'); docs.unshift({id:gid(),title:docTitle.value,category:'Staff Documents',type:docType.value,owner:u.name,uploadedBy:u.name,time:new Date().toLocaleString(),status:'Active'}); save('documents',docs); docTitle.value=''; log('Profile document added','Documents'); showAlert('success','Document Added','Document note has been saved.'); renderDocs();}
+function renderDocs(){let u=current(); let docs=load('documents').filter(d=>d.owner===u.name||d.uploadedBy===u.name).slice(0,6); docBox.innerHTML=(docs.length?docs:[{title:'No documents added yet',type:'',time:''}]).map(d=>`<div><span><b>${d.title}</b><br><small class='muted'>${d.type||d.category||''} ${d.time?('• '+d.time):''}</small></span><span class='badge green'>${d.status||'Active'}</span></div>`).join('')}
+function viewStaffId(){let u=current(); let p=u.profile||{}; let html=`<div class='modal inventory-detail-modal'><div class='staff-id'><div class='id-row'><div><small>BASOTECH ICT SOLUTIONS</small><h2>${u.name}</h2><p>${p.position||u.role} • ${p.department||'Operations'}</p><p>${u.employeeId}</p></div><div class='qrbox'></div></div></div><div class='modal-actions'><button class='btn' onclick='window.print()'>Print ID</button><button class='btn gray' onclick='document.getElementById("modalOverlay").classList.remove("show")'>Close</button></div></div>`; modalOverlay.innerHTML=html; modalOverlay.classList.add('show');}
+function printProfile(){window.print()}
+loadProfilePro();
+</script><script src='assets/js/v12.js'></script></body></html>

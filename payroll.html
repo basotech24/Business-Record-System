@@ -1,0 +1,171 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Payroll</title><link rel="stylesheet" href="assets/css/style.css">
+<style>
+.payroll-pro-section{grid-template-columns:1.2fr .8fr}.payroll-pro-section label{font-weight:800;color:var(--muted);font-size:13px}.payroll-pro-section input,.payroll-pro-section select,.payroll-pro-section textarea{margin-top:6px}.payroll-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.calendar-cell{border:1px solid var(--border);border-radius:14px;background:var(--bg);padding:10px;min-height:78px}.calendar-cell b{display:block}.calendar-event{font-size:11px;background:#e8eefc;color:#155eef;border-radius:999px;padding:4px 6px;margin-top:6px;display:inline-block;font-weight:800}.payroll-breakdown{display:grid;gap:10px}.payroll-breakdown div{display:flex;justify-content:space-between;border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--bg)}.payroll-detail-modal{width:min(820px,94vw);text-align:left;max-height:90vh;overflow:auto}.payroll-analytics{grid-template-columns:1fr 1fr 1fr}.payroll-chart{height:170px;border-radius:18px;background:linear-gradient(135deg,rgba(21,94,239,.10),rgba(15,159,110,.08));display:flex;align-items:end;gap:10px;padding:16px}.payroll-chart b{flex:1;background:var(--brand);border-radius:10px 10px 0 0;min-height:22px}.payroll-chart b.green{background:var(--brand2)}.payroll-chart b.orange{background:#f59e0b}@media(max-width:1100px){.payroll-pro-section,.payroll-analytics{grid-template-columns:1fr}.payroll-calendar{grid-template-columns:repeat(2,1fr)}}@media print{.topbar,.sidebar,.page-head-pro,.form-card,.summary-card-pro,.records-tools,.no-print,.payroll-analytics{display:none!important}.print-header{display:block!important}.main{margin:0!important}.content{padding:0!important}.card{box-shadow:none!important;border:none!important}}
+</style><link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head><body><script src="assets/js/app.js"></script><script>enforce();layout('payroll')</script>
+<div class="print-header"><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class="page-head-pro">
+  <div>
+    <span class="badge">PAYROLL ENTERPRISE</span>
+    <h1>Payroll & Salary Management</h1>
+    <p class="muted">Prepare salaries, approve payroll, print payslips, track advances, deductions and staff payment history.</p>
+  </div>
+  <div class="head-meta">
+    <div><small>This Month Payroll</small><b id="hmPayroll">₦0</b></div>
+    <div><small>Paid Salaries</small><b id="hmPaid">₦0</b></div>
+    <div><small>Pending Approval</small><b id="hmPending">0</b></div>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card"><h3>Total Staff</h3><div class="metric" id="cStaff">0</div><p class="muted">Active users on payroll</p></div>
+  <div class="card"><h3>Total Monthly Payroll</h3><div class="metric" id="cPayroll">₦0</div><p class="muted">Current period salary cost</p></div>
+  <div class="card"><h3>Salary Advances</h3><div class="metric" id="cAdvance">₦0</div><p class="muted">Deducted advances</p></div>
+  <div class="card"><h3>Payroll Budget</h3><div class="metric" id="cBudget">₦0</div><p class="muted">Planned monthly budget</p></div>
+</div>
+
+<div class="section payroll-pro-section">
+  <div class="card form-card no-print" id="payrollFormCard">
+    <h2>Create Payroll</h2>
+    <div class="grid2">
+      <div><label>Staff Name</label><input id="pStaff" list="staffList" placeholder="Select or type staff"><datalist id="staffList"></datalist></div>
+      <div><label>Employee ID</label><input id="pEmpId" placeholder="EMP-001"></div>
+      <div><label>Department</label><input id="pDept" placeholder="ICT / Operations / Sales"></div>
+      <div><label>Position</label><input id="pPosition" placeholder="Cashier / Staff / Manager"></div>
+      <div><label>Payroll Period</label><select id="pPeriod"><option>Monthly</option><option>Weekly</option><option>Bi-Weekly</option><option>Yearly</option><option>Custom</option></select></div>
+      <div><label>Month / Year</label><input id="pMonth" type="month"></div>
+      <div><label>Salary Type</label><select id="pSalaryType"><option>Monthly</option><option>Daily</option><option>Weekly</option><option>Commission</option></select></div>
+      <div><label>Payment Method</label><select id="pMethod"><option>Bank Transfer</option><option>Cash</option><option>POS</option><option>Mobile Money</option><option>Other</option></select></div>
+    </div>
+    <h3>Earnings</h3>
+    <div class="grid3">
+      <div><label>Basic Salary</label><input id="pBasic" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Transport Allowance</label><input id="pTransport" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Housing Allowance</label><input id="pHousing" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Meal Allowance</label><input id="pMeal" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Communication Allowance</label><input id="pComms" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Overtime</label><input id="pOvertime" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Bonus</label><input id="pBonus" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Commission</label><input id="pCommission" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Other Allowance</label><input id="pOtherAllowance" type="number" value="0" oninput="updatePayrollCalc()"></div>
+    </div>
+    <h3>Deductions</h3>
+    <div class="grid3">
+      <div><label>Salary Advance</label><input id="pAdvance" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Loan</label><input id="pLoan" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Tax</label><input id="pTax" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Absence Deduction</label><input id="pAbsence" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Late Arrival</label><input id="pLate" type="number" value="0" oninput="updatePayrollCalc()"></div>
+      <div><label>Damage Charges</label><input id="pDamage" type="number" value="0" oninput="updatePayrollCalc()"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Payment Reference</label><input id="pReference" placeholder="Transfer reference / voucher no"></div>
+      <div><label>Payment Status</label><select id="pStatus"><option>Pending</option><option>Approved</option><option>Paid</option><option>Rejected</option></select></div>
+    </div>
+    <label>Remarks</label><textarea id="pRemarks" placeholder="Payroll note, reason, or approval comment"></textarea>
+    <div class="payroll-breakdown">
+      <div><span>Gross Salary</span><b id="grossBox">₦0</b></div>
+      <div><span>Total Deductions</span><b id="dedBox">₦0</b></div>
+      <div><span>Net Salary</span><b id="netBox">₦0</b></div>
+    </div>
+    <div class="actions-row">
+      <button class="btn" onclick="savePayrollPro()">Save Payroll</button>
+      <button class="btn green" onclick="savePayrollPro('print')">Save & Print Payslip</button>
+      <button class="btn gray" onclick="clearPayrollForm()">Clear</button>
+    </div>
+  </div>
+
+  <div class="card summary-card-pro">
+    <h2>Payroll Summary</h2>
+    <div class="summary-box">
+      <div><span>Gross Salary</span><b id="sGross">₦0</b></div>
+      <div><span>Total Deductions</span><b id="sDeduct">₦0</b></div>
+      <div><span>Net Salary</span><b id="sNet">₦0</b></div>
+      <div><span>Payment Method</span><b id="sMethod">Bank Transfer</b></div>
+      <div><span>Status</span><b id="sStatus">Pending</b></div>
+    </div>
+    <h2 style="margin-top:18px">Payroll Workflow</h2>
+    <div class="timeline-small">
+      <div><b>1. Prepare payroll</b><br><small>Admin enters salary, allowances and deductions.</small></div>
+      <div><b>2. Approve payroll</b><br><small>Super Admin/Admin approves salary payment.</small></div>
+      <div><b>3. Pay salary</b><br><small>Payment becomes an expense and reduces net profit.</small></div>
+      <div><b>4. Print payslip</b><br><small>Staff receives a professional payslip.</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="card no-print">
+  <div class="section-title-row">
+    <h2>Payroll Filters & Actions</h2>
+    <div class="records-tools">
+      <input id="paySearch" placeholder="Search staff, month, status..." oninput="renderPayrollPro()">
+      <select id="payStatusFilter" onchange="renderPayrollPro()"><option value="">All Status</option><option>Pending</option><option>Approved</option><option>Paid</option><option>Rejected</option></select>
+      <select id="payPeriodFilter" onchange="renderPayrollPro()"><option value="">All Periods</option><option>Monthly</option><option>Weekly</option><option>Bi-Weekly</option><option>Yearly</option><option>Custom</option></select>
+      <button class="btn secondary small" onclick="printPayrollReport()">Print Payroll</button>
+      <button class="btn secondary small" onclick="exportPayrollCsv()">Export CSV</button>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card full table-wrap">
+    <h2>Payroll History</h2>
+    <table id="payTable"></table>
+  </div>
+</div>
+
+<div class="section payroll-analytics">
+  <div class="card"><h2>Payroll Trend</h2><div id="payTrend" class="payroll-chart"></div></div>
+  <div class="card"><h2>Allowances vs Deductions</h2><div class="pie" id="payPie"></div><div class="legend"><span><i class="dot blue"></i>Allowances</span><span><i class="dot yellow"></i>Deductions</span></div></div>
+  <div class="card"><h2>Payroll Calendar</h2><div id="payCalendar" class="payroll-calendar"></div></div>
+</div>
+
+<div class="section">
+  <div class="card"><h2>Staff Self-Service</h2><div id="selfPayslips" class="mini-list"></div></div>
+  <div class="card"><h2>Payroll Insights</h2><div id="payInsights" class="assistant-box"></div></div>
+</div>
+
+<script>
+endLayout();
+function n(id){return Number((document.getElementById(id)?.value)||0)}
+function payrollGross(){return n('pBasic')+n('pTransport')+n('pHousing')+n('pMeal')+n('pComms')+n('pOvertime')+n('pBonus')+n('pCommission')+n('pOtherAllowance')}
+function payrollDeduct(){return n('pAdvance')+n('pLoan')+n('pTax')+n('pAbsence')+n('pLate')+n('pDamage')}
+function payrollNet(){return payrollGross()-payrollDeduct()}
+function updatePayrollCalc(){
+  let g=payrollGross(), d=payrollDeduct(), net=payrollNet();
+  grossBox.textContent=sGross.textContent=money(g); dedBox.textContent=sDeduct.textContent=money(d); netBox.textContent=sNet.textContent=money(net);
+  sMethod.textContent=pMethod.value; sStatus.textContent=pStatus.value;
+}
+function payrollStaffOptions(){let users=load('users').filter(u=>u.status==='active'); staffList.innerHTML=users.map(u=>`<option value="${u.name}">${u.role}</option>`).join('')}
+function clearPayrollForm(){['pStaff','pEmpId','pDept','pPosition','pReference','pRemarks'].forEach(id=>document.getElementById(id).value=''); ['pBasic','pTransport','pHousing','pMeal','pComms','pOvertime','pBonus','pCommission','pOtherAllowance','pAdvance','pLoan','pTax','pAbsence','pLate','pDamage'].forEach(id=>document.getElementById(id).value=0); pStatus.value='Pending'; pMethod.value='Bank Transfer'; pPeriod.value='Monthly'; updatePayrollCalc();}
+function savePayrollPro(mode){
+  if(!isAdmin()){showAlert('error','Permission Denied','Only Admin or Super Admin can create payroll.'); return;}
+  let staff=pStaff.value.trim(); if(!staff){showAlert('error','Missing Staff','Please enter staff name.');return;}
+  let p={id:gid(),payrollNo:'PAY-'+Date.now(),time:new Date().toLocaleString(),staff,empId:pEmpId.value,department:pDept.value,position:pPosition.value,period:pPeriod.value,month:pMonth.value||new Date().toISOString().slice(0,7),salaryType:pSalaryType.value,method:pMethod.value,reference:pReference.value,status:pStatus.value,remarks:pRemarks.value,basic:n('pBasic'),transport:n('pTransport'),housing:n('pHousing'),meal:n('pMeal'),comms:n('pComms'),overtime:n('pOvertime'),bonus:n('pBonus'),commission:n('pCommission'),otherAllowance:n('pOtherAllowance'),advance:n('pAdvance'),loan:n('pLoan'),tax:n('pTax'),absence:n('pAbsence'),late:n('pLate'),damage:n('pDamage'),gross:payrollGross(),deductions:payrollDeduct(),net:payrollNet(),createdBy:current().name,approvedBy:'',paidDate:'',history:[{time:new Date().toLocaleString(),action:'Payroll created',user:current().name}]};
+  let arr=load('payroll'); arr.unshift(p); save('payroll',arr); log('Payroll created','Payroll',staff+' '+money(p.net)); notify('Payroll Created',staff+' payroll requires review','payroll','admin');
+  showAlert('success','Payroll Saved',`Payroll for ${staff} saved. Net salary: ${money(p.net)}`,()=>{if(mode==='print') printPayslip(p.id)}); clearPayrollForm(); renderPayrollPro();
+}
+function visiblePayroll(){let arr=load('payroll'); if(!isAdmin()) arr=arr.filter(p=>(p.staff||'').toLowerCase()==(current().name||'').toLowerCase()||(p.staff||'').toLowerCase()==(current().username||'').toLowerCase()); return arr;}
+function filteredPayroll(){let arr=visiblePayroll(); let q=(paySearch?.value||'').toLowerCase(), st=payStatusFilter?.value||'', per=payPeriodFilter?.value||''; return arr.filter(p=>(!q||[p.staff,p.month,p.status,p.period,p.department,p.position].join(' ').toLowerCase().includes(q))&&(!st||p.status==st)&&(!per||p.period==per));}
+function payrollStatusBadge(s){let cls=s==='Paid'?'ok':s==='Approved'?'status-paid':s==='Rejected'?'red':'warn'; return `<span class="badge ${cls}">${s}</span>`}
+function payrollActions(p){let admin=isAdmin(); return `<button class="btn secondary small" onclick="viewPayroll('${p.id}')">View</button> <button class="btn small" onclick="printPayslip('${p.id}')">Payslip</button> ${admin?`<button class="btn green small" onclick="approvePayroll('${p.id}')">Approve</button> <button class="btn secondary small" onclick="markPayrollPaid('${p.id}')">Pay</button> <button class="btn red small" onclick="rejectPayroll('${p.id}')">Reject</button>`:''}`}
+function renderPayrollPro(){
+  payrollStaffOptions(); updatePayrollCalc(); if(!isAdmin() && document.getElementById('payrollFormCard')) payrollFormCard.style.display='none';
+  let all=visiblePayroll(), arr=filteredPayroll();
+  let users=load('users').filter(u=>u.status==='active'); let total=all.reduce((s,p)=>s+Number(p.net||0),0), paid=all.filter(p=>p.status==='Paid').reduce((s,p)=>s+Number(p.net||0),0), advance=all.reduce((s,p)=>s+Number(p.advance||0),0), pending=all.filter(p=>p.status==='Pending').length;
+  cStaff.textContent=users.length; cPayroll.textContent=hmPayroll.textContent=money(total); cAdvance.textContent=money(advance); cBudget.textContent=money(Math.max(total*1.15,50000)); hmPaid.textContent=money(paid); hmPending.textContent=pending;
+  payTable.innerHTML='<tr><th>Payroll No.</th><th>Staff</th><th>Period</th><th>Month</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Method</th><th>Status</th><th>Actions</th></tr>'+arr.map(p=>`<tr><td>${p.payrollNo||p.id}</td><td>${p.staff}</td><td>${p.period||'Monthly'}</td><td>${p.month||''}</td><td>${money(p.gross||0)}</td><td>${money(p.deductions||0)}</td><td><b>${money(p.net||0)}</b></td><td>${p.method||''}</td><td>${payrollStatusBadge(p.status||'Pending')}</td><td>${payrollActions(p)}</td></tr>`).join('');
+  renderPayrollCharts(all); renderSelfPayslips(all); renderPayrollInsights(all);
+}
+function viewPayroll(id){let p=load('payroll').find(x=>x.id==id); if(!p)return; showAlert('info','Payroll Details',`<div style='text-align:left'><b>Staff:</b> ${p.staff}<br><b>Department:</b> ${p.department||'-'}<br><b>Position:</b> ${p.position||'-'}<br><b>Gross:</b> ${money(p.gross||0)}<br><b>Deductions:</b> ${money(p.deductions||0)}<br><b>Net Salary:</b> ${money(p.net||0)}<br><b>Status:</b> ${p.status}<br><b>Created By:</b> ${p.createdBy||'-'}<br><b>Approved By:</b> ${p.approvedBy||'-'}<br><b>Remarks:</b> ${p.remarks||'-'}</div>`)}
+function approvePayroll(id){let arr=load('payroll');let p=arr.find(x=>x.id==id); if(!p)return; p.status='Approved'; p.approvedBy=current().name; p.history=p.history||[]; p.history.push({time:new Date().toLocaleString(),action:'Approved',user:current().name}); save('payroll',arr); log('Payroll approved','Payroll',p.staff); notify('Payroll Approved',p.staff+' salary approved','payroll',p.staff); renderPayrollPro();}
+function rejectPayroll(id){let arr=load('payroll');let p=arr.find(x=>x.id==id); if(!p)return; p.status='Rejected'; p.history=p.history||[]; p.history.push({time:new Date().toLocaleString(),action:'Rejected',user:current().name}); save('payroll',arr); log('Payroll rejected','Payroll',p.staff); renderPayrollPro();}
+function markPayrollPaid(id){let arr=load('payroll');let p=arr.find(x=>x.id==id); if(!p)return; p.status='Paid'; p.paidDate=new Date().toLocaleString(); p.approvedBy=p.approvedBy||current().name; p.history=p.history||[]; p.history.push({time:p.paidDate,action:'Paid',user:current().name}); save('payroll',arr); let ex=load('expenses'); ex.unshift({id:gid(),time:new Date().toLocaleString(),category:'Staff Salary',amount:p.net,desc:'Salary payment for '+p.staff,staff:current().name,status:'Saved',method:p.method}); save('expenses',ex); log('Payroll paid','Payroll',p.staff+' '+money(p.net)); notify('Salary Paid','Your salary has been marked paid','payroll',p.staff); renderPayrollPro(); showAlert('success','Salary Paid','Salary expense has been added automatically.');}
+function printPayslip(id){let p=load('payroll').find(x=>x.id==id); if(!p){showAlert('error','No Payslip','Payroll record not found.');return} let w=window.open('','_blank'); w.document.write(`<html><head><title>Payslip</title><style>body{font-family:Arial;background:#f6f8fb;padding:20px}.slip{max-width:760px;margin:auto;background:white;padding:30px;border:1px solid #ddd}h2,h3{text-align:center;margin:4px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ddd;padding:10px;text-align:left}.total{font-size:22px;font-weight:bold}.sign{display:flex;justify-content:space-between;margin-top:40px}</style><link rel='stylesheet' href='assets/css/v12.css'></head><body><div class='slip'><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><h3>Staff Payslip</h3><p style='text-align:center'>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p><hr><b>Payroll No:</b> ${p.payrollNo}<br><b>Staff:</b> ${p.staff}<br><b>Department:</b> ${p.department||'-'}<br><b>Position:</b> ${p.position||'-'}<br><b>Month:</b> ${p.month||'-'}<table><tr><th>Earnings</th><th>Amount</th><th>Deductions</th><th>Amount</th></tr><tr><td>Basic Salary</td><td>${money(p.basic||0)}</td><td>Salary Advance</td><td>${money(p.advance||0)}</td></tr><tr><td>Allowances/Bonus</td><td>${money((p.transport||0)+(p.housing||0)+(p.meal||0)+(p.comms||0)+(p.overtime||0)+(p.bonus||0)+(p.commission||0)+(p.otherAllowance||0))}</td><td>Other Deductions</td><td>${money((p.loan||0)+(p.tax||0)+(p.absence||0)+(p.late||0)+(p.damage||0))}</td></tr><tr><td class='total'>Gross</td><td class='total'>${money(p.gross||0)}</td><td class='total'>Total Deduct.</td><td class='total'>${money(p.deductions||0)}</td></tr><tr><td colspan='3' class='total'>Net Salary</td><td class='total'>${money(p.net||0)}</td></tr></table><p><b>Status:</b> ${p.status} &nbsp; <b>Method:</b> ${p.method||'-'} &nbsp; <b>Paid Date:</b> ${p.paidDate||'-'}</p><div class='sign'><span>_________________<br>Staff Signature</span><span>_________________<br>Admin Signature</span></div><p style='text-align:center'>Generated by BASOTECH BOS</p></div><script>print()<\/script><script src='assets/js/v12.js'><\/script></body></html>`)}
+function renderPayrollCharts(arr){let vals=arr.slice(0,6).map(p=>Math.max(18,Math.min(150,(p.net||0)/1000))); payTrend.innerHTML=(vals.length?vals:[40,70,55]).map((v,i)=>`<b class='${i%2?'green':'orange'}' style='height:${v}px'></b>`).join(''); let allowance=arr.reduce((s,p)=>s+(p.gross||0)-(p.basic||0),0), ded=arr.reduce((s,p)=>s+(p.deductions||0),0), total=allowance+ded||1; payPie.style.background=`conic-gradient(#155eef 0 ${allowance/total*100}%, #f59e0b ${allowance/total*100}% 100%)`; let days=['Prep','Review','Approve','Pay','Archive','Report','Audit']; payCalendar.innerHTML=days.map((d,i)=>`<div class='calendar-cell'><b>${d}</b><span class='calendar-event'>${i==0?'Prepare payroll':i==2?'Approval':i==3?'Payment':'Scheduled'}</span></div>`).join('')}
+function renderSelfPayslips(arr){let own=visiblePayroll().slice(0,5); selfPayslips.innerHTML=own.length?own.map(p=>`<div class='mini-row'><span><b>${p.month||'Payroll'}</b><small>${p.staff} • ${p.status}</small></span><button class='btn small' onclick="printPayslip('${p.id}')">Print</button></div>`).join(''):'<p class="muted">No payslips yet.</p>'}
+function renderPayrollInsights(arr){let total=arr.reduce((s,p)=>s+(p.net||0),0), paid=arr.filter(p=>p.status==='Paid').reduce((s,p)=>s+(p.net||0),0); payInsights.innerHTML=`<p>Total payroll cost is <b>${money(total)}</b>.</p><p>Paid salaries so far: <b>${money(paid)}</b>.</p><p>Salary payments automatically enter Expenses when marked Paid.</p>`}
+function exportPayrollCsv(){exportCSV('basotech-payroll',filteredPayroll())}
+function printPayrollReport(){window.print(); log('Payroll report printed','Payroll')}
+renderPayrollPro();
+</script><script src='assets/js/v12.js'><\/script></body></html>

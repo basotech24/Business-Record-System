@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Tasks</title><link rel='stylesheet' href='assets/css/style.css'><link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head><body><script src='assets/js/app.js'></script><script>enforce();layout('tasks')</script>
+<div class='print-header'><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class='page-head-pro'>
+  <div>
+    <span class='badge'>TASK WORKFLOW</span>
+    <h1>Tasks</h1>
+    <p class='muted'>Assign work, track staff progress, review completed tasks, and keep a full task history.</p>
+  </div>
+  <div class='head-meta'>
+    <div><small>Total Tasks</small><b id='mTotal'>0</b></div>
+    <div><small>Pending</small><b id='mPending'>0</b></div>
+    <div><small>Completed</small><b id='mCompleted'>0</b></div>
+  </div>
+</div>
+
+<div class='cards'>
+  <div class='card'><h3>Total Tasks</h3><div class='metric' id='cTotal'>0</div><p class='muted'>All assigned tasks</p></div>
+  <div class='card'><h3>In Progress</h3><div class='metric' id='cProgress'>0</div><p class='muted'>Currently being handled</p></div>
+  <div class='card'><h3>Needs Review</h3><div class='metric' id='cReview'>0</div><p class='muted'>Completed by staff</p></div>
+  <div class='card'><h3>Overdue</h3><div class='metric' id='cOverdue'>0</div><p class='muted'>Past due date</p></div>
+</div>
+
+<div class='section task-pro-section'>
+  <div class='card form-card no-print' id='assignCard'>
+    <h2>Assign New Task</h2>
+    <div class='grid2'>
+      <div><label>Task Title</label><input id='tTitle' placeholder='e.g. Print 500 admission forms'></div>
+      <div><label>Assign To</label><input id='tStaff' list='staffList' placeholder='Staff username/name'><datalist id='staffList'></datalist></div>
+      <div><label>Priority</label><select id='tPriority'><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></div>
+      <div><label>Due Date & Time</label><input id='tDue' type='datetime-local'></div>
+      <div><label>Status</label><select id='tStatus'><option>Not Started</option><option>In Progress</option><option>Completed</option></select></div>
+      <div><label>Attachment/Reference</label><input id='tRef' placeholder='File name, receipt no, or note'></div>
+    </div>
+    <label>Description / Instructions</label><textarea id='tDesc' placeholder='Give clear task instructions...'></textarea>
+    <div class='actions-row'>
+      <button class='btn' onclick='addTaskPro()'>Assign Task</button>
+      <button class='btn gray' onclick='clearTaskForm()'>Clear Form</button>
+    </div>
+    <p class='muted'>Staff will see only their own assigned tasks. Admin can review all completed tasks.</p>
+  </div>
+
+  <div class='card summary-card-pro'>
+    <h2>Task Workflow</h2>
+    <div class='timeline'>
+      <div class='time-item'><b>1. Admin assigns task</b><span>Task title, staff, priority and due date are recorded.</span></div>
+      <div class='time-item'><b>2. Staff starts work</b><span>Staff updates task to In Progress.</span></div>
+      <div class='time-item'><b>3. Staff submits completion</b><span>Completion note is saved for admin review.</span></div>
+      <div class='time-item'><b>4. Admin approves or rejects</b><span>All decisions are written to Audit Logs.</span></div>
+    </div>
+  </div>
+</div>
+
+<div class='card no-print'>
+  <div class='section-title-row'>
+    <h2>Task Filters</h2>
+    <div class='records-tools'>
+      <input id='taskSearch' placeholder='Search task, staff, priority...' oninput='renderTasksPro()'>
+      <select id='filterStatus' onchange='renderTasksPro()'><option value=''>All Status</option><option>Not Started</option><option>In Progress</option><option>Completed</option><option>Needs Help</option><option>Approved</option><option>Rejected</option></select>
+      <select id='filterPriority' onchange='renderTasksPro()'><option value=''>All Priority</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select>
+      <button class='btn secondary small' onclick='printTaskReport()'>Print Tasks</button>
+      <button class='btn secondary small' onclick='exportTasksCsv()'>Export CSV</button>
+    </div>
+  </div>
+</div>
+
+<div class='section task-dashboard-section'>
+  <div class='card full table-wrap'>
+    <h2>Task List</h2>
+    <table id='taskTable'></table>
+  </div>
+</div>
+
+<div class='section'>
+  <div class='card'><h2>Task Timeline</h2><div id='taskTimeline' class='timeline'></div></div>
+  <div class='card'><h2>Staff Workload</h2><div id='staffWorkload' class='service-bars'></div></div>
+</div>
+
+<script>
+endLayout();
+function taskRoleGuard(){ if(!isAdmin() && document.getElementById('assignCard')) assignCard.style.display='none'; }
+function staffOptions(){let users=load('users').filter(u=>u.status==='active'); staffList.innerHTML=users.map(u=>`<option value="${u.name}">${u.role}</option>`).join('');}
+function clearTaskForm(){['tTitle','tStaff','tDue','tRef','tDesc'].forEach(id=>{let el=document.getElementById(id); if(el)el.value=''}); tPriority.value='Low'; tStatus.value='Not Started';}
+function addTaskPro(){
+  if(!isAdmin()){showAlert('error','Permission Denied','Only Admin or Super Admin can assign tasks.'); return;}
+  let title=tTitle.value.trim(), staff=tStaff.value.trim();
+  if(!title||!staff){showAlert('error','Missing Fields','Task title and assigned staff are required.');return;}
+  let t={id:gid(),time:new Date().toLocaleString(),title,desc:tDesc.value.trim(),staff,priority:tPriority.value,due:tDue.value,status:tStatus.value,assignedBy:current().name,ref:tRef.value.trim(),completionNote:'',adminComment:'',reviewStatus:'Pending',history:[{time:new Date().toLocaleString(),action:'Task created',user:current().name}]};
+  let arr=load('tasks'); arr.unshift(t); save('tasks',arr);
+  notify('Task Assigned',title,'task',staff); log('Task assigned','Tasks',title+' to '+staff); clearTaskForm(); renderTasksPro();
+  showAlert('success','Task Assigned','Task has been assigned to '+staff+'.');
+}
+function visibleTasks(){let arr=load('tasks'); if(!isAdmin()) arr=arr.filter(t=>(t.staff||'').toLowerCase()==(current().name||'').toLowerCase()||(t.staff||'').toLowerCase()==(current().username||'').toLowerCase()); return arr;}
+function filteredTasks(){let arr=visibleTasks(); let q=(taskSearch?.value||'').toLowerCase(); let st=filterStatus?.value||''; let pr=filterPriority?.value||''; return arr.filter(t=>(!q||[t.title,t.staff,t.priority,t.status,t.assignedBy].join(' ').toLowerCase().includes(q))&&(!st||t.status==st)&&(!pr||t.priority==pr));}
+function isOverdue(t){return t.due && new Date(t.due)<new Date() && !['Completed','Approved'].includes(t.status)}
+function badgeForStatus(s){let cls=s==='Completed'||s==='Approved'?'green':s==='In Progress'?'status-paid':s==='Rejected'?'bad':s==='Needs Help'?'orange':'status-pending'; return `<span class='badge ${cls}'>${s}</span>`}
+function taskActions(t){
+  let staffBtns=`<button class='btn secondary small' onclick="setTaskStatus('${t.id}','In Progress')">Start</button> <button class='btn green small' onclick="completeTask('${t.id}')">Complete</button> <button class='btn gray small' onclick="setTaskStatus('${t.id}','Needs Help')">Need Help</button>`;
+  let adminBtns=`<button class='btn green small' onclick="reviewTask('${t.id}','Approved')">Approve</button> <button class='btn red small' onclick="reviewTask('${t.id}','Rejected')">Reject</button> <button class='btn secondary small' onclick="viewTask('${t.id}')">View</button>`;
+  return `<button class='btn secondary small' onclick="viewTask('${t.id}')">View</button> ${isAdmin()?adminBtns:staffBtns}`;
+}
+function renderTasksPro(){
+  taskRoleGuard(); staffOptions();
+  let all=visibleTasks(), arr=filteredTasks();
+  let completed=all.filter(t=>t.status==='Completed'||t.status==='Approved').length, pending=all.filter(t=>t.status==='Not Started').length, progress=all.filter(t=>t.status==='In Progress').length, review=all.filter(t=>t.status==='Completed'&&t.reviewStatus!=='Approved').length, overdue=all.filter(isOverdue).length;
+  cTotal.textContent=mTotal.textContent=all.length; mPending.textContent=pending; mCompleted.textContent=completed; cProgress.textContent=progress; cReview.textContent=review; cOverdue.textContent=overdue;
+  taskTable.innerHTML='<tr><th>Task ID</th><th>Title</th><th>Assigned To</th><th>Assigned By</th><th>Priority</th><th>Due</th><th>Status</th><th>Review</th><th>Actions</th></tr>'+arr.map(t=>`<tr><td>${t.id}</td><td><b>${t.title}</b><br><small class='muted'>${t.ref||''}</small></td><td>${t.staff}</td><td>${t.assignedBy||''}</td><td><span class='badge ${t.priority==='Urgent'?'bad':t.priority==='High'?'orange':'status-paid'}'>${t.priority}</span></td><td>${t.due?new Date(t.due).toLocaleString():'-' } ${isOverdue(t)?'<br><span class="badge bad">Overdue</span>':''}</td><td>${badgeForStatus(t.status)}</td><td>${t.reviewStatus||'Pending'}</td><td>${taskActions(t)}</td></tr>`).join('') || '<tr><td colspan="9">No tasks found.</td></tr>';
+  renderTaskTimeline(all); renderStaffWorkload(all);
+}
+function setTaskStatus(id,status){let arr=load('tasks'); let t=arr.find(x=>x.id==id); if(!t)return; if(isAdmin()||((t.staff||'').toLowerCase()==(current().name||'').toLowerCase())){t.status=status;t.history=t.history||[];t.history.unshift({time:new Date().toLocaleString(),action:'Status changed to '+status,user:current().name}); save('tasks',arr); notify('Task Updated',t.title+' is now '+status,'task','admin'); log('Task status changed','Tasks',t.title+' -> '+status); renderTasksPro();}}
+function completeTask(id){let note=prompt('Completion note (optional):')||'';let arr=load('tasks');let t=arr.find(x=>x.id==id); if(!t)return; t.status='Completed';t.completionNote=note;t.reviewStatus='Needs Review';t.history=t.history||[];t.history.unshift({time:new Date().toLocaleString(),action:'Submitted completed task',user:current().name});save('tasks',arr);notify('Task Completed',t.title+' is ready for review','task','admin');log('Task completed','Tasks',t.title);showAlert('success','Task Submitted','Task submitted for admin review.');renderTasksPro();}
+function reviewTask(id,status){if(!isAdmin())return; let comment=prompt('Admin comment (optional):')||'';let arr=load('tasks');let t=arr.find(x=>x.id==id); if(!t)return; t.reviewStatus=status;t.status=status;t.adminComment=comment;t.reviewedBy=current().name;t.history=t.history||[];t.history.unshift({time:new Date().toLocaleString(),action:'Admin review: '+status,user:current().name});save('tasks',arr);notify('Task Review',t.title+' was '+status,'task',t.staff);log('Task reviewed','Tasks',t.title+' '+status);renderTasksPro();}
+function viewTask(id){let t=load('tasks').find(x=>x.id==id); if(!t)return; let o=document.getElementById('modalOverlay'); o.innerHTML=`<div class='modal inventory-detail-modal'><div class='modal-icon'>✅</div><h2>${t.title}</h2><p class='muted'>Task ID: ${t.id}</p><div class='info-grid'><div><small>Assigned To</small><b>${t.staff}</b></div><div><small>Assigned By</small><b>${t.assignedBy||''}</b></div><div><small>Priority</small><b>${t.priority}</b></div><div><small>Status</small><b>${t.status}</b></div><div><small>Due</small><b>${t.due?new Date(t.due).toLocaleString():'-'}</b></div><div><small>Review</small><b>${t.reviewStatus||'Pending'}</b></div></div><div class='drawer-section'><h3>Description</h3><p>${t.desc||'No description'}</p></div><div class='drawer-section'><h3>Completion Note</h3><p>${t.completionNote||'No completion note yet.'}</p></div><div class='drawer-section'><h3>Admin Comment</h3><p>${t.adminComment||'No admin comment yet.'}</p></div><div class='drawer-section'><h3>History</h3><div class='timeline-small'>${(t.history||[]).map(h=>`<div><b>${h.action}</b><br><small>${h.time} • ${h.user}</small></div>`).join('')||'No history'}</div></div><div class='modal-actions'><button class='btn' onclick='document.getElementById("modalOverlay").classList.remove("show")'>Close</button></div></div>`; o.classList.add('show');}
+function renderTaskTimeline(arr){let list=[...arr].slice(0,6); taskTimeline.innerHTML=list.map(t=>`<div class='time-item'><b>${t.title}</b><span>${t.status} • ${t.staff}</span><small>${t.time}</small></div>`).join('')||'<p class="muted">No task timeline yet.</p>'}
+function renderStaffWorkload(arr){let map={};arr.forEach(t=>map[t.staff]=(map[t.staff]||0)+1);let max=Math.max(1,...Object.values(map)); staffWorkload.innerHTML=Object.entries(map).map(([s,n])=>`<div class='service-row'><b>${s}</b><div class='service-track'><b style='width:${Math.round(n/max*100)}%'></b></div><span>${n}</span></div>`).join('')||'<p class="muted">No staff workload yet.</p>'}
+function printTaskReport(){window.print()}
+function exportTasksCsv(){let arr=filteredTasks();let csv='Task ID,Title,Assigned To,Assigned By,Priority,Due,Status,Review\n'+arr.map(t=>[t.id,t.title,t.staff,t.assignedBy,t.priority,t.due,t.status,t.reviewStatus||''].map(x=>'"'+String(x||'').replaceAll('"','""')+'"').join(',')).join('\n'); let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='basotech-tasks.csv';a.click();}
+renderTasksPro();
+</script><script src='assets/js/v12.js'></script></body></html>

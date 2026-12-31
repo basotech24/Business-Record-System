@@ -1,0 +1,163 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width,initial-scale=1'>
+  <title>Login - BASOTECH BOS</title>
+  <link rel='stylesheet' href='assets/css/style.css'>
+  <link rel='stylesheet' href='assets/css/v12.css'>
+<link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body class='auth-body auth-login-redesign'>
+  <div class='auth-shell auth-shell-v147'>
+    <div class='auth-clock' id='authClock'>Loading time...</div>
+
+    <div class='auth-box auth-box-v147' id='authStage'>
+      <section class='auth-brand auth-brand-v147' aria-label='Business platform information'>
+        <div class='brand-topline'>
+          <div class='brand-badge brand-badge-v147'>B</div>
+          <div class='brand-security'><span class='brand-security-dot'></span> Offline & Secure</div>
+        </div>
+
+        <div class='brand-heading-block'>
+          <p class='brand-kicker'>Business Management Platform</p>
+          <h1 data-business-name>BASOTECH ICT SOLUTIONS</h1>
+          <h2>Business Operating System <span>(BOS)</span></h2>
+          <p class='brand-description'>A practical workspace for managing transactions, customers, staff, inventory, payroll and reports from one secure system.</p>
+        </div>
+
+        <div class='brand-system-line'>
+          <span class='brand-live-dot'></span>
+          <div><strong>System ready</strong><small>Offline business operations are available</small></div>
+        </div>
+
+        <div class='brand-capabilities'>
+          <article>
+            <span class='brand-capability-icon'>01</span>
+            <div><strong>Business records</strong><small>Organised daily transactions and financial history</small></div>
+          </article>
+          <article>
+            <span class='brand-capability-icon'>02</span>
+            <div><strong>Reports & receipts</strong><small>Professional records ready for review and printing</small></div>
+          </article>
+          <article>
+            <span class='brand-capability-icon'>03</span>
+            <div><strong>Controlled staff access</strong><small>Role-based access for authorised users only</small></div>
+          </article>
+        </div>
+
+        <div class='brand-bottom-note'>
+          <span>Enterprise business control</span>
+          <span>Version 6.1</span>
+        </div>
+      </section>
+
+      <section class='auth-panel auth-panel-v147'>
+        <div class='auth-view auth-login-view' id='loginView'>
+          <header class='welcome-card-v147'>
+            <div class='welcome-mark'>B</div>
+            <div>
+              <span class='portal-tag portal-tag-v147'>SECURE ACCESS</span>
+              <h2>Welcome back</h2>
+              <p>Enter your authorised username and password to continue.</p>
+            </div>
+          </header>
+
+          <form class='login-form-v147' onsubmit='event.preventDefault();loginWithLoading();'>
+            <label class='auth-field-label' for='username'>Username</label>
+            <div class='auth-input-wrap'>
+              <span class='auth-input-icon'>U</span>
+              <input id='username' placeholder='Enter username' autocomplete='username'>
+            </div>
+
+            <label class='auth-field-label' for='password'>Password</label>
+            <div class='auth-input-wrap password-wrap'>
+              <span class='auth-input-icon'>P</span>
+              <input id='password' type='password' placeholder='Enter password' autocomplete='current-password' onkeyup='checkCapsLock(event)'>
+              <button type='button' class='eye-btn eye-btn-v147' onclick='togglePassword()' aria-label='Show or hide password'>Show</button>
+            </div>
+            <div id='capsWarning' class='caps-warning'>Caps Lock is ON</div>
+
+            <div class='login-options login-options-v147'>
+              <label class='remember-option'><input type='checkbox' id='rememberUsername'> <span>Remember username</span></label>
+              <button type='button' class='link-btn' onclick='forgotPasswordRequest()'>Forgot password?</button>
+            </div>
+
+            <button class='btn auth-main-btn auth-login-button' id='loginBtn' type='submit'>Sign in securely</button>
+          </form>
+
+          <div class='auth-divider'><span>New staff application</span></div>
+          <button class='auth-register-trigger' type='button' onclick='showRegisterPanel()'>Register Staff</button>
+
+          <div class='session-note-v147'>
+            <span class='session-note-icon'>30</span>
+            <p><strong>Automatic session protection</strong><br>Your account signs out after 30 minutes of inactivity.</p>
+          </div>
+
+          <div class='auth-footer-note auth-footer-v147'>
+            <strong>Powered by <span data-business-name>BASOTECH ICT SOLUTIONS</span></strong><br>
+            © 2026 <span data-business-name>BASOTECH ICT SOLUTIONS</span> • BOS Version 6.1
+          </div>
+        </div>
+
+        <div class='auth-view auth-register-view' id='registerView' aria-hidden='true'>
+          <div class='register-heading-v147'>
+            <button class='register-back-btn' type='button' onclick='showLoginPanel()'>← Back to login</button>
+            <span class='portal-tag portal-tag-v147'>STAFF APPLICATION</span>
+            <h2>Create a staff application</h2>
+            <p>Submit your details for review. Access becomes available only after administrator approval.</p>
+          </div>
+
+          <form class='register-form-v147' onsubmit='event.preventDefault();registerUserFromLogin();'>
+            <div class='register-grid-v147'>
+              <label>Full name<input id='regName' placeholder='Full name' required></label>
+              <label>Phone<input id='regPhone' placeholder='Phone number'></label>
+              <label>Email<input id='regEmail' type='email' placeholder='Email address'></label>
+              <label>Address<input id='regAddress' placeholder='Residential address'></label>
+              <label>Username<input id='regUsername' placeholder='Choose username' required></label>
+              <label>Password<input id='regPassword' type='password' placeholder='Create password' required></label>
+            </div>
+            <label>Work experience<textarea id='regExperience' placeholder='Relevant work experience'></textarea></label>
+            <label>Skills<textarea id='regSkills' placeholder='Professional or technical skills'></textarea></label>
+            <label>Education<textarea id='regEducation' placeholder='Education and qualifications'></textarea></label>
+            <button class='btn auth-main-btn auth-login-button' type='submit'>Submit application</button>
+            <p class='register-rule-v147'>Applications are submitted as Staff. Administrative roles are assigned only by authorised administrators.</p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class='modal-overlay' id='modalOverlay'></div>
+  <script src='assets/js/app.js'></script>
+  <script>
+    initLoginPage && initLoginPage();
+    function showRegisterPanel(){
+      const stage=document.getElementById('authStage');
+      const login=document.getElementById('loginView');
+      const register=document.getElementById('registerView');
+      stage.classList.add('register-mode');
+      login.setAttribute('aria-hidden','true');
+      register.setAttribute('aria-hidden','false');
+      setTimeout(()=>document.getElementById('regName')?.focus(),350);
+      history.replaceState(null,'','#register');
+    }
+    function showLoginPanel(){
+      const stage=document.getElementById('authStage');
+      const login=document.getElementById('loginView');
+      const register=document.getElementById('registerView');
+      stage.classList.remove('register-mode');
+      login.setAttribute('aria-hidden','false');
+      register.setAttribute('aria-hidden','true');
+      setTimeout(()=>document.getElementById('username')?.focus(),350);
+      history.replaceState(null,'',location.pathname);
+    }
+    function registerUserFromLogin(){
+      registerUser();
+    }
+    if(location.hash==='#register') showRegisterPanel();
+    const timeoutNotice=new URLSearchParams(location.search).get('timeout');
+    if(timeoutNotice==='1') setTimeout(()=>showAlert('info','Session Ended','You were signed out automatically after 30 minutes of inactivity.'),250);
+  </script>
+  <script src='assets/js/v12.js'></script>
+</body>
+</html>

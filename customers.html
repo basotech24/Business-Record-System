@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width,initial-scale=1'>
+  <title>Customers - BASOTECH BOS</title>
+  <link rel='stylesheet' href='assets/css/style.css'>
+  <style>
+    .customer-pro-section{grid-template-columns:1.05fr .95fr}.customer-card{position:relative;overflow:hidden}.customer-card:after{content:'';position:absolute;right:-28px;top:-28px;width:88px;height:88px;border-radius:50%;background:rgba(21,94,239,.07)}
+    .customer-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.customer-tools input,.customer-tools select{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);min-width:170px}.customer-modal{width:min(860px,94vw);text-align:left;max-height:90vh;overflow:auto}.customer-modal .modal-actions{justify-content:flex-start;flex-wrap:wrap}.profile-top{display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:16px}.avatar-big{width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-size:30px;font-weight:900}.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.profile-grid div{padding:12px;border:1px solid var(--border);background:var(--bg);border-radius:15px}.profile-grid small{display:block;color:var(--muted);font-weight:800;margin-bottom:4px}.customer-history{margin-top:16px}.customer-history table{font-size:13px}.badge.vip{background:#ede9fe;color:#6d28d9}.badge.regular{background:#dbeafe;color:#1d4ed8}.badge.debtor{background:#ffedd5;color:#9a3412}.badge.walk{background:#f1f5f9;color:#475569}.customer-insights{display:grid;gap:10px}.customer-insights p{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:15px;background:var(--bg);font-weight:750}@media(max-width:1100px){.customer-pro-section,.profile-grid{grid-template-columns:1fr}.customer-tools input,.customer-tools select{width:100%}}
+    @media print{.topbar,.sidebar,.no-print,.customer-tools,.form-card,.cards,.section-title-row{display:none!important}.main{margin:0!important}.content{padding:0!important}.print-header{display:block!important}.card{box-shadow:none!important;border:none!important}}
+  </style>
+<link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body class='customers-page'>
+<script src='assets/js/app.js'></script>
+<script>enforce();layout('customers')</script>
+<div class='print-header'><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class='page-head-pro'>
+  <span class='portal-tag'>👥 Customer Relationship Center</span>
+  <h1>Customers</h1>
+  <p class='muted'>Manage customers, debtors, VIPs, transaction history and printable customer statements.</p>
+</div>
+
+<div class='cards' id='customerCards'></div>
+
+<div class='section customer-pro-section'>
+  <div class='card form-card'>
+    <h2>Add / Update Customer</h2>
+    <input type='hidden' id='editingCustomerId'>
+    <label>Full Name<input id='cName' placeholder='Customer full name'></label>
+    <label>Phone Number<input id='cPhone' placeholder='Customer phone number'></label>
+    <label>Address<input id='cAddress' placeholder='Customer address'></label>
+    <label>Email<input id='cEmail' placeholder='Email address optional'></label>
+    <label>Customer Type<select id='cType'><option>Walk-in</option><option>Regular</option><option>VIP</option><option>Debtor</option></select></label>
+    <label>Promise-to-Pay Date<input id='cPromise' type='date'></label>
+    <label>Notes<textarea id='cNotes' placeholder='Customer notes, debt agreement, special preference...'></textarea></label>
+    <div class='actions-row'>
+      <button class='btn' onclick='saveCustomerPro()'>Save Customer</button>
+      <button class='btn secondary' onclick='clearCustomerForm()'>Clear</button>
+    </div>
+  </div>
+  <div class='card'>
+    <h2>Customer Insights</h2>
+    <div class='customer-insights' id='customerInsights'></div>
+    <h2 style='margin-top:18px'>Quick Actions</h2>
+    <div class='quick-grid'>
+      <button class='btn secondary' onclick='printCustomerDirectory()'>Print Directory</button>
+      <button class='btn secondary' onclick='exportCustomersCSV()'>Export CSV</button>
+      <button class='btn secondary' onclick="document.getElementById('custSearch').focus()">Find Customer</button>
+      <button class='btn secondary' onclick='location.href="add-record.html"'>Add Transaction</button>
+    </div>
+  </div>
+</div>
+
+<div class='card full' style='margin-top:18px'>
+  <div class='section-title-row'>
+    <div><h2>Customer Directory</h2><p class='muted'>Click View to open complete customer information in a professional modal.</p></div>
+    <div class='records-tools no-print'>
+      <button class='btn small' onclick='printCustomerDirectory()'>Print</button>
+      <button class='btn small secondary' onclick='exportCustomersCSV()'>CSV</button>
+    </div>
+  </div>
+  <div class='customer-tools no-print'>
+    <input id='custSearch' placeholder='Search name, phone or address' oninput='renderCustomersPro()'>
+    <select id='custTypeFilter' onchange='renderCustomersPro()'><option value=''>All Types</option><option>Walk-in</option><option>Regular</option><option>VIP</option><option>Debtor</option></select>
+    <select id='custDebtFilter' onchange='renderCustomersPro()'><option value=''>All Balances</option><option value='debt'>With Debt</option><option value='clear'>No Debt</option></select>
+  </div>
+  <div class='table-wrap vertical-table-scroll customer-directory-scroll'><table id='custTable'></table></div>
+</div>
+
+<div id='customerModalOverlay' class='modal-overlay'></div>
+
+<script>endLayout();
+function customers(){return load('customers')||[]}
+function customerRecords(c){return load('records',[]).filter(r=>!r.deleted&&((r.customer||'').trim().toLowerCase()===(c.name||'').trim().toLowerCase()||(c.phone&&r.phone===c.phone)));}
+function typeBadge(t){let cls=(t||'Walk-in').toLowerCase().replace('-',''); if(cls==='walkin')cls='walk'; return `<span class="badge ${cls}">${t||'Walk-in'}</span>`}
+function refreshCustomerStatsFromRecords(){
+ let cs=customers(),recs=load('records',[]).filter(r=>!r.deleted);
+ cs.forEach(c=>{let rs=recs.filter(r=>(r.customer||'').trim().toLowerCase()===(c.name||'').trim().toLowerCase()||(c.phone&&r.phone===c.phone));c.transactions=rs.length;c.spent=rs.reduce((s,r)=>s+Number(r.amount||0),0);c.debt=rs.reduce((s,r)=>s+Number(r.balance||0),0);c.lastVisit=rs[0]?.time||'';if(c.debt>0)c.type='Debtor';else if(c.type==='Debtor')c.type='Regular';});
+ save('customers',cs);
+}
+function renderCustomerCards(){
+  refreshCustomerStatsFromRecords(); let cs=customers(); let totalSpent=cs.reduce((s,c)=>s+Number(c.spent||0),0), totalDebt=cs.reduce((s,c)=>s+Number(c.debt||0),0);
+  customerCards.innerHTML=`
+    <div class='card customer-card'><h3>Total Customers</h3><div class='metric'>${cs.length}</div></div>
+    <div class='card customer-card'><h3>VIP Customers</h3><div class='metric'>${cs.filter(c=>c.type==='VIP').length}</div></div>
+    <div class='card customer-card'><h3>Debtors</h3><div class='metric'>${cs.filter(c=>Number(c.debt||0)>0 || c.type==='Debtor').length}</div></div>
+    <div class='card customer-card'><h3>Total Spending</h3><div class='metric'>${money(totalSpent)}</div></div>
+    <div class='card customer-card'><h3>Outstanding Debt</h3><div class='metric'>${money(totalDebt)}</div></div>
+    <div class='card customer-card'><h3>New Today</h3><div class='metric'>${cs.filter(c=>(c.time||'').includes(new Date().toLocaleDateString())).length}</div></div>`;
+}
+function renderCustomerInsights(){
+  let cs=customers(); let top=[...cs].sort((a,b)=>Number(b.spent||0)-Number(a.spent||0))[0]; let debt=[...cs].sort((a,b)=>Number(b.debt||0)-Number(a.debt||0))[0];
+  let recs=load('records'); let serviceCount={}; recs.forEach(r=>{serviceCount[r.service]=(serviceCount[r.service]||0)+1}); let fav=Object.entries(serviceCount).sort((a,b)=>b[1]-a[1])[0];
+  customerInsights.innerHTML=`
+    <p>🏆 Top customer: <b>${top?top.name:'No customer yet'}</b> ${top?money(top.spent||0):''}</p>
+    <p>💸 Highest debt: <b>${debt&&debt.debt>0?debt.name:'No active debtor'}</b> ${debt&&debt.debt>0?money(debt.debt):''}</p>
+    <p>🛠 Most requested service: <b>${fav?fav[0]:'No service history yet'}</b></p>
+    <p>📌 Customer records update automatically from Add Record transactions.</p>`;
+}
+function renderCustomersPro(){
+  renderCustomerCards(); renderCustomerInsights();
+  let q=(custSearch?.value||'').toLowerCase(), type=custTypeFilter?.value||'', df=custDebtFilter?.value||'';
+  let rows=customers().filter(c=>{
+    let match=(c.name||'').toLowerCase().includes(q)||(c.phone||'').toLowerCase().includes(q)||(c.address||'').toLowerCase().includes(q);
+    let mt=!type||c.type===type; let md=!df||(df==='debt'?Number(c.debt||0)>0:Number(c.debt||0)<=0);
+    return match&&mt&&md;
+  });
+  custTable.innerHTML='<tr><th>Customer ID</th><th>Name</th><th>Phone</th><th>Address</th><th>Type</th><th>Transactions</th><th>Total Spent</th><th>Outstanding</th><th>Last Visit</th><th>Actions</th></tr>'+rows.map(c=>`<tr>
+    <td><b>${c.code||('CUS-'+String((c.id||'').slice(-5)).toUpperCase())}</b></td><td>${c.name||''}</td><td>${c.phone||''}</td><td>${c.address||''}</td><td>${typeBadge(c.type)}</td><td>${c.transactions||0}</td><td>${money(c.spent||0)}</td><td>${money(c.debt||0)}</td><td>${c.lastVisit||'-'}</td><td>
+    <button class='btn small' onclick="viewCustomer('${c.id}')">View</button> <button class='btn small secondary' onclick="editCustomer('${c.id}')">Edit</button> <button class='btn small green' onclick="printCustomerStatement('${c.id}')">Statement</button> <button class='btn small gray' onclick="markCustomer('${c.id}','VIP')">VIP</button> <button class='btn small red' onclick="requestCustomerDelete('${c.id}')">Delete</button>
+    </td></tr>`).join('');
+}
+function saveCustomerPro(){
+  let name=cName.value.trim(); if(!name){showAlert('error','Missing Name','Customer name is required.');return}
+  let cs=customers(); let id=editingCustomerId.value;
+  let c=id?cs.find(x=>x.id===id):null;
+  if(!c){c={id:gid(),code:'CUS-'+String(cs.length+1).padStart(4,'0'),time:new Date().toLocaleString(),spent:0,debt:0,transactions:0,lastVisit:''}; cs.unshift(c)}
+  c.name=name; c.phone=cPhone.value; c.address=cAddress.value; c.email=cEmail.value; c.type=cType.value; c.promiseDate=cPromise.value; c.notes=cNotes.value;
+  save('customers',cs); log(id?'Customer updated':'Customer added','Customers',c.name); showAlert('success','Customer Saved',`${c.name} has been saved successfully.`); clearCustomerForm(); renderCustomersPro();
+}
+function clearCustomerForm(){editingCustomerId.value=''; ['cName','cPhone','cAddress','cEmail','cPromise','cNotes'].forEach(id=>document.getElementById(id).value=''); cType.value='Walk-in';}
+function editCustomer(id){let c=customers().find(x=>x.id===id); if(!c)return; editingCustomerId.value=c.id; cName.value=c.name||''; cPhone.value=c.phone||''; cAddress.value=c.address||''; cEmail.value=c.email||''; cType.value=c.type||'Walk-in'; cPromise.value=c.promiseDate||''; cNotes.value=c.notes||''; window.scrollTo({top:0,behavior:'smooth'});}
+function markCustomer(id,type){let cs=customers(); let c=cs.find(x=>x.id===id); if(!c)return; c.type=type; save('customers',cs); log('Customer marked '+type,'Customers',c.name); renderCustomersPro(); showAlert('success','Customer Updated',`${c.name} marked as ${type}.`);}
+function requestCustomerDelete(id){
+ const c=customers().find(x=>x.id===id);if(!c)return;
+ showConfirm('Request Delete Customer',`Submit delete request for ${c.name}?`,()=>{
+  const req=load('approvals',[]);const existing=req.find(x=>x.type==='Customer Delete'&&x.customerId===id&&x.status==='Pending');
+  if(existing)return showAlert('warning','Already Requested','A deletion request for this customer is already pending.');
+  const item={id:gid(),type:'Customer Delete',title:c.name,item:c.name,customerId:id,requestedBy:current()?.name||'Unknown',status:'Pending',time:new Date().toISOString(),reason:'Customer profile deletion requested'};
+  req.unshift(item);save('approvals',req);log('Customer delete requested','Customers',c.name);notify('Customer Delete Approval Required',`${item.requestedBy} requested deletion of customer ${c.name}`,'approval','admin');showAlert('success','Request Submitted','The customer deletion request has been sent to Admin for approval.');
+ });
+}
+function viewCustomer(id){
+  let c=customers().find(x=>x.id===id); if(!c)return; let rs=customerRecords(c); let spent=rs.reduce((s,r)=>s+Number(r.amount||0),0), debt=rs.reduce((s,r)=>s+Number(r.balance||0),0); let fav={}; rs.forEach(r=>fav[r.service]=(fav[r.service]||0)+1); let favService=Object.entries(fav).sort((a,b)=>b[1]-a[1])[0]?.[0]||'No history yet';
+  let rows=rs.slice(0,8).map(r=>`<tr><td>${r.time}</td><td>${r.receipt}</td><td>${r.service}</td><td>${money(r.amount)}</td><td>${money(r.paid)}</td><td>${money(r.balance)}</td><td><button class='btn small' onclick="printReceipt('${r.id}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">No transaction history.</td></tr>';
+  customerModalOverlay.innerHTML=`<div class='modal customer-modal'><div class='profile-top'><div class='avatar-big'>${(c.name||'C').charAt(0).toUpperCase()}</div><div><h2 style='margin:0'>${c.name}</h2><p class='muted' style='margin:5px 0'>${c.phone||'No phone'} • ${c.address||'No address'}</p>${typeBadge(c.type)}</div></div>
+  <div class='profile-grid'><div><small>Total Transactions</small><b>${rs.length}</b></div><div><small>Total Spent</small><b>${money(spent)}</b></div><div><small>Outstanding Balance</small><b>${money(debt)}</b></div><div><small>Last Visit</small><b>${rs[0]?.time||c.lastVisit||'-'}</b></div><div><small>Favorite Service</small><b>${favService}</b></div><div><small>Promise-to-Pay</small><b>${c.promiseDate||'-'}</b></div><div><small>Email</small><b>${c.email||'-'}</b></div><div><small>Payment Reliability</small><b>${debt>0?'Needs Follow-up':'Good'}</b></div><div><small>Customer ID</small><b>${c.code||c.id}</b></div></div>
+  <div class='drawer-section customer-history'><h3>Notes</h3><p>${c.notes||'No notes recorded.'}</p></div>
+  <div class='drawer-section customer-history'><h3>Transaction History</h3><div class='table-wrap'><table><tr><th>Date</th><th>Receipt</th><th>Service</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Receipt</th></tr>${rows}</table></div></div>
+  <div class='modal-actions'><button class='btn' onclick="printCustomerStatement('${c.id}')">Print Statement</button><button class='btn secondary' onclick="editCustomer('${c.id}');customerModalOverlay.classList.remove('show')">Edit Profile</button><button class='btn gray' onclick="customerModalOverlay.classList.remove('show')">Close</button></div></div>`;
+  customerModalOverlay.classList.add('show');
+}
+function printCustomerStatement(id){
+  let c=customers().find(x=>x.id===id); if(!c)return; let rs=customerRecords(c); let rows=rs.map((r,i)=>`<tr><td>${i+1}</td><td>${r.time}</td><td>${r.receipt}</td><td>${r.service}</td><td>${money(r.amount)}</td><td>${money(r.paid)}</td><td>${money(r.balance)}</td></tr>`).join(''); let total=rs.reduce((s,r)=>s+Number(r.amount||0),0), paid=rs.reduce((s,r)=>s+Number(r.paid||0),0), bal=rs.reduce((s,r)=>s+Number(r.balance||0),0);
+  let w=window.open('','_blank'); w.document.write(`<html><head><title>Customer Statement</title><style>body{font-family:Arial;padding:24px}h2{text-align:center;margin:0}p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ccc;padding:8px;text-align:left}.summary{display:flex;gap:12px;margin:14px 0}.summary div{border:1px solid #ddd;padding:10px;flex:1}</style><link rel='stylesheet' href='assets/css/v12.css'></head><body><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p><hr><h3>Customer Statement</h3><b>Name:</b> ${c.name}<br><b>Phone:</b> ${c.phone||''}<br><b>Address:</b> ${c.address||''}<div class='summary'><div><b>Total</b><br>${money(total)}</div><div><b>Paid</b><br>${money(paid)}</div><div><b>Outstanding</b><br>${money(bal)}</div></div><table><tr><th>S/N</th><th>Date</th><th>Receipt</th><th>Service</th><th>Amount</th><th>Paid</th><th>Balance</th></tr>${rows||'<tr><td colspan="7">No transactions</td></tr>'}</table><br><small>Printed by ${current().name} on ${new Date().toLocaleString()}</small><script>print()<\/script><script src='assets/js/v12.js'><\/script></body></html>`);
+}
+function printCustomerDirectory(){window.print()}
+function exportCustomersCSV(){let cs=customers(); let csv='Name,Phone,Address,Type,Transactions,Total Spent,Debt,Last Visit\n'+cs.map(c=>`"${c.name||''}","${c.phone||''}","${c.address||''}","${c.type||''}","${c.transactions||0}","${c.spent||0}","${c.debt||0}","${c.lastVisit||''}"`).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='basotech-customers.csv'; a.click();}
+renderCustomersPro();
+</script>
+<script src='assets/js/v12.js'></script></body>
+</html>

@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Enterprise Control Center</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/v12.css">
+<link rel="stylesheet" href="assets/css/admin-pro.css">
+<link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body>
+<script src="assets/js/app.js"></script>
+<script>enforce();layout('admin')</script>
+
+<div class="admin-shell">
+  <section class="admin-hero-pro">
+    <div>
+      <span class="portal-tag">SUPER ADMINISTRATION</span>
+      <h1>Admin Enterprise Control Center</h1>
+      <p>Complete control of staff, approvals, permissions, security, business identity, receipts and services.</p>
+    </div>
+    <div class="hero-actions no-print">
+      <button class="btn green" onclick="openUserEditor()">＋ Add User</button>
+      <button class="btn secondary" onclick="printAdminView()">🖨 Print</button>
+      <button class="btn secondary" onclick="exportUsersAdmin()">⬇ Export Users</button>
+    </div>
+  </section>
+
+  <section class="admin-kpi-grid" id="adminKpis"></section>
+
+  <nav class="admin-tabs-pro no-print" id="adminTabs">
+    <button class="active" data-view="overview">Overview</button>
+    <button data-view="users">Users & Staff</button>
+    <button data-view="registrations">Registrations</button>
+    <button data-view="approvals">Approval Requests</button>
+    <button data-view="permissions">Roles & Permissions</button>
+    <button data-view="security">Security Center</button>
+    <button data-view="business">Business Control</button>
+    <button data-view="receipts">Receipt Control</button>
+    <button data-view="services">Services Manager</button>
+  </nav>
+
+  <section class="admin-view active" id="view-overview">
+    <div class="overview-command-grid">
+      <article class="panel-card full overview-intro-card">
+        <div class="panel-head overview-head-wrap">
+          <div>
+            <span class="overview-eyebrow">EXECUTIVE CONTROL ROOM</span>
+            <h2>Admin Overview</h2>
+            <p class="muted2">Live operational, financial, staff, customer, inventory and security intelligence from across the business.</p>
+          </div>
+          <div class="overview-head-actions no-print">
+            <span id="overviewLiveClock" class="overview-clock">--:--</span>
+            <button class="btn secondary" onclick="refreshAdminOverview()">↻ Refresh</button>
+            <button class="btn" onclick="openOverviewCustomize()">⚙ Customize</button>
+          </div>
+        </div>
+        <div class="overview-status-strip">
+          <div><span>Business Status</span><b id="overviewBusinessStatus">Active</b></div>
+          <div><span>System Health</span><b id="overviewSystemHealth">Healthy</b></div>
+          <div><span>Last Backup</span><b id="overviewLastBackup">No backup</b></div>
+          <div><span>Current User</span><b id="overviewCurrentUser">-</b></div>
+        </div>
+      </article>
+
+      <section class="overview-widget full" data-overview-widget="executive">
+        <div class="overview-section-title"><div><h3>Executive Summary</h3><p>Key live indicators from the whole system.</p></div></div>
+        <div class="admin-kpi-grid overview-kpi-expanded" id="overviewExecutiveStats"></div>
+      </section>
+
+      <article class="panel-card overview-widget" data-overview-widget="business-day">
+        <div class="panel-head"><div><h3>Business Day Control</h3><p class="muted2">Monitor and control whether new transactions can be recorded.</p></div><span id="overviewDayBadge" class="badge-dot">Active</span></div>
+        <div class="business-day-card">
+          <div class="business-day-icon" id="overviewDayIcon">🏪</div>
+          <div><b id="overviewDayTitle">Business is Active</b><p id="overviewDayMeta">New transactions are allowed.</p></div>
+        </div>
+        <div class="chip-grid no-print" style="margin-top:12px">
+          <button class="btn" onclick="toggleBusinessDayAdmin()">🔐 Open / Close Business</button>
+          <button class="btn secondary" onclick="showBusinessDayHistory()">🕘 View History</button>
+        </div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="quick-actions">
+        <div class="panel-head"><div><h3>Quick Actions</h3><p class="muted2">Common high-priority management actions.</p></div></div>
+        <div class="overview-quick-grid">
+          <button onclick="openUserEditor()">👤<span>Add User</span></button>
+          <button onclick="showView('registrations')">✅<span>Registrations</span></button>
+          <button onclick="showView('approvals')">🗂<span>Approvals</span></button>
+          <button onclick="showView('receipts')">🧾<span>Receipt Control</span></button>
+          <button onclick="showView('services')">🛠<span>Services</span></button>
+          <button onclick="location.href='backup.html'">💾<span>Backup</span></button>
+          <button onclick="location.href='reports.html'">📊<span>Reports</span></button>
+          <button onclick="location.href='audit.html'">📜<span>Audit</span></button>
+        </div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="alerts">
+        <div class="panel-head"><div><h3>Critical Alerts Center</h3><p class="muted2">Items that need immediate management attention.</p></div><span id="criticalAlertCount" class="overview-count-badge">0</span></div>
+        <div id="criticalAlerts" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="approvals">
+        <div class="panel-head"><div><h3>Pending Approvals</h3><p class="muted2">Open requests grouped by type.</p></div><button class="btn secondary no-print" onclick="showView('approvals')">Open Center</button></div>
+        <div id="overviewApprovalSummary" class="approval-summary-grid"></div>
+      </article>
+
+      <article class="panel-card full overview-widget" data-overview-widget="financial">
+        <div class="panel-head"><div><h3>Financial Snapshot</h3><p class="muted2">Today's collections, expenses, profit and outstanding balances.</p></div><button class="btn secondary no-print" onclick="location.href='reports.html'">Open Reports</button></div>
+        <div id="overviewFinancialStats" class="financial-snapshot-grid"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="performance">
+        <div class="panel-head"><div><h3>Business Performance</h3><p class="muted2">Last 7 days revenue, expenses and profit.</p></div></div>
+        <div id="overviewPerformanceChart" class="overview-bar-chart"></div>
+        <div id="overviewPerformanceLegend" class="overview-legend"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="comparison">
+        <div class="panel-head"><div><h3>Performance Comparison</h3><p class="muted2">Today versus yesterday and current month trend.</p></div></div>
+        <div id="overviewComparisons" class="comparison-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="staff">
+        <div class="panel-head"><div><h3>Staff Performance</h3><p class="muted2">Top activity and current workload.</p></div><button class="btn secondary no-print" onclick="showView('users')">Manage Staff</button></div>
+        <div id="overviewStaffPerformance" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="services">
+        <div class="panel-head"><div><h3>Services Performance</h3><p class="muted2">Usage, revenue and margin highlights.</p></div><button class="btn secondary no-print" onclick="showView('services')">Manage Services</button></div>
+        <div id="overviewServicePerformance" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="inventory">
+        <div class="panel-head"><div><h3>Inventory Summary</h3><p class="muted2">Stock value and reorder risk.</p></div><button class="btn secondary no-print" onclick="location.href='inventory.html'">Open Inventory</button></div>
+        <div id="overviewInventorySummary" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="customers">
+        <div class="panel-head"><div><h3>Customer Summary</h3><p class="muted2">Growth, debt and customer value.</p></div><button class="btn secondary no-print" onclick="location.href='customers.html'">Open Customers</button></div>
+        <div id="overviewCustomerSummary" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="payroll">
+        <div class="panel-head"><div><h3>Payroll Summary</h3><p class="muted2">Current payroll commitments and status.</p></div><button class="btn secondary no-print" onclick="location.href='payroll.html'">Open Payroll</button></div>
+        <div id="overviewPayrollSummary" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="tasks">
+        <div class="panel-head"><div><h3>Task Summary</h3><p class="muted2">Current team workload and overdue work.</p></div><button class="btn secondary no-print" onclick="location.href='tasks.html'">Open Tasks</button></div>
+        <div id="overviewTaskSummary" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="security">
+        <div class="panel-head"><div><h3>Security Summary</h3><p class="muted2">Login failures, sessions and account risks.</p></div><button class="btn secondary no-print" onclick="showView('security')">Security Center</button></div>
+        <div id="overviewSecuritySummary" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="system-health">
+        <div class="panel-head"><div><h3>Backup & System Health</h3><p class="muted2">Offline storage, backup and data integrity status.</p></div><button class="btn secondary no-print" onclick="location.href='system-check.html'">Run System Check</button></div>
+        <div id="overviewSystemSummary" class="overview-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="goals">
+        <div class="panel-head"><div><h3>Business Goals</h3><p class="muted2">Track daily and monthly targets.</p></div><button class="btn secondary no-print" onclick="editOverviewGoals()">Edit Goals</button></div>
+        <div id="overviewGoals" class="goal-list"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="intelligence">
+        <div class="panel-head"><div><h3>Admin Intelligence</h3><p class="muted2">Automatic rule-based business insights.</p></div><span class="badge-dot">Live</span></div>
+        <div id="overviewInsights" class="insight-stack"></div>
+      </article>
+
+      <article class="panel-card overview-widget" data-overview-widget="notes">
+        <div class="panel-head"><div><h3>Private Admin Notes</h3><p class="muted2">Stored only in this browser.</p></div><span id="overviewNoteSaved" class="muted2"></span></div>
+        <textarea id="overviewAdminNotes" class="overview-notes" placeholder="Today's priorities, staff issues, reminders, important business notes..."></textarea>
+        <div class="modal-actions no-print" style="padding:10px 0 0"><button class="btn green" onclick="saveOverviewNotes()">Save Notes</button></div>
+      </article>
+
+      <article class="panel-card full overview-widget" data-overview-widget="activity">
+        <div class="panel-head"><div><h3>Recent Administration Activity</h3><p class="muted2">Latest important changes across administration and business operations.</p></div><button class="btn secondary no-print" onclick="location.href='audit.html'">Full Audit Log</button></div>
+        <div class="scroll-box overview-activity-table"><table id="recentAdminActivity"></table></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-view" id="view-users">
+    <article class="panel-card">
+      <div class="panel-head"><div><h2>Users & Staff Management</h2><p class="muted2">Create, edit, secure, enable, suspend, archive and inspect accounts.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="openIdCardDesigner()">🪪 ID Card Designer</button><button class="btn green" onclick="openUserEditor()">＋ Add User</button></div></div>
+      <div class="admin-toolbar">
+        <input id="userSearchPro" placeholder="Search name, username, phone..." oninput="renderUsersPro()">
+        <select id="userRolePro" onchange="renderUsersPro()"><option value="">All roles</option></select>
+        <select id="userStatusPro" onchange="renderUsersPro()"><option value="">All statuses</option><option>active</option><option>disabled</option><option>suspended</option><option>pending</option><option>archived</option></select>
+        <select id="userPageSize" onchange="state.users.page=1;renderUsersPro()"><option>10</option><option>25</option><option>50</option><option>100</option></select>
+      </div>
+      <div class="scroll-box"><table id="userTablePro"></table></div>
+      <div class="pagination" id="userPagination"></div>
+    </article>
+  </section>
+
+  <section class="admin-view" id="view-registrations">
+    <article class="panel-card">
+      <div class="panel-head"><div><h2>Registration Approval Center</h2><p class="muted2">Review complete applications, assign employment details and create accounts safely.</p></div><button class="btn green" onclick="approveAllPending()">Approve All Pending</button></div>
+      <div class="admin-toolbar">
+        <input id="regSearch" placeholder="Search applicant..." oninput="renderRegistrationsPro()">
+        <select id="regStatus" onchange="renderRegistrationsPro()"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>hold</option><option>correction</option></select>
+      </div>
+      <div class="scroll-box"><table id="registrationTablePro"></table></div>
+      <div class="pagination" id="regPagination"></div>
+    </article>
+  </section>
+
+  <section class="admin-view" id="view-approvals">
+    <article class="panel-card">
+      <div class="panel-head"><div><h2>Approval Request Center</h2><p class="muted2">One queue for record edits, deletes, expenses, payroll, stock, service prices, passwords and reactivation.</p></div><button class="btn secondary" onclick="renderApprovalRequests()">↻ Refresh</button></div>
+      <div class="admin-toolbar">
+        <select id="approvalType" onchange="renderApprovalRequests()"><option value="">All request types</option><option>Record Edit</option><option>Record Delete</option><option>Customer Delete</option><option>Expense Delete</option><option>Password Reset</option><option>Registration</option></select>
+        <select id="approvalStatus" onchange="renderApprovalRequests()"><option value="pending">Pending</option><option value="">All statuses</option><option>approved</option><option>rejected</option><option>correction</option></select>
+      </div>
+      <div id="approvalRequestList" class="scroll-box" style="padding:12px"></div>
+    </article>
+  </section>
+
+  <section class="admin-view" id="view-permissions">
+    <div class="panel-grid">
+      <article class="panel-card">
+        <div class="panel-head"><div><h2>Role Management</h2><p class="muted2">Create, copy, disable or archive custom roles.</p></div><button class="btn green" onclick="createRolePro()">＋ New Role</button></div>
+        <div id="roleCardsPro" class="chip-grid"></div>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head"><div><h2>Permission Builder</h2><p class="muted2">Control actions, data scope and sensitive authority for each role.</p></div></div>
+        <label>Select role<select id="permissionRolePro" class="field" onchange="renderPermissionBuilder()"></select></label>
+        <div class="chip-grid" id="permissionBuilder"></div>
+        <div style="margin-top:14px"><button class="btn green" onclick="savePermissionsPro()">Save Permissions</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-view" id="view-security">
+    <div class="panel-grid">
+      <article class="panel-card full">
+        <div class="panel-head"><div><h2>Security Center</h2><p class="muted2">Sessions, failed logins, account protection and security policy.</p></div><span class="badge-dot" id="securityScoreBadge">Security 90/100</span></div>
+        <div class="security-grid" id="securitySummary"></div>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head"><div><h3>Security Policy</h3><p class="muted2">Applies system-wide.</p></div></div>
+        <div class="form-grid">
+          <label>Minimum password length<input id="secPasswordLength" type="number" min="6" max="30"></label>
+          <label>Failed login limit<input id="secLoginLimit" type="number" min="1" max="20"></label>
+          <label>Session timeout (minutes)<input id="secTimeout" type="number" min="5" max="1440"></label>
+          <label>Password expiry (days)<input id="secExpiry" type="number" min="0" max="365"></label>
+          <label class="full"><span><input id="secComplexity" type="checkbox"> Require uppercase, number and symbol</span></label>
+          <label class="full"><span><input id="secDeleteReason" type="checkbox"> Require reason for delete/archive</span></label>
+        </div>
+        <button class="btn green" onclick="saveSecurityPolicy()">Save Security Policy</button>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head"><div><h3>Security Quick Actions</h3></div></div>
+        <div class="chip-grid">
+          <button class="btn" onclick="endAllOtherSessions()">End Other Sessions</button>
+          <button class="btn" onclick="resetAllFailedAttempts()">Reset Failed Attempts</button>
+          <button class="btn" onclick="location.href='audit.html'">Open Full Audit</button>
+          <button class="btn" onclick="exportSecurityReport()">Export Security Report</button>
+        </div>
+      </article>
+      <article class="panel-card full">
+        <div class="panel-head"><div><h3>Login & Security Events</h3></div></div>
+        <div class="scroll-box"><table id="securityEventsPro"></table></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-view" id="view-business">
+    <div class="panel-grid">
+      <article class="panel-card">
+        <div class="panel-head"><div><h2>Commercial Business Identity</h2><p class="muted2">This identity belongs to the business using the software and should update receipts, reports and staff IDs.</p></div></div>
+        <div class="form-grid">
+          <label>Business name<input id="bName"></label><label>Short name<input id="bShort"></label>
+          <label>Business type<input id="bType"></label><label>Owner<input id="bOwner"></label>
+          <label>Phone<input id="bPhone"></label><label>WhatsApp<input id="bWhatsapp"></label>
+          <label>Email<input id="bEmail"></label><label>Website<input id="bWebsite"></label>
+          <label>CAC / Registration No.<input id="bCac"></label><label>Tax ID<input id="bTax"></label>
+          <label>Currency<select id="bCurrency"><option value="NGN">NGN (₦)</option><option value="USD">USD ($)</option><option value="GBP">GBP (£)</option></select></label>
+          <label>Branch<input id="bBranch"></label>
+          <label>Opening time<input id="bOpen" type="time"></label><label>Closing time<input id="bClose" type="time"></label>
+          <label class="full">Address<textarea id="bAddress"></textarea></label>
+          <label class="full">Slogan / Description<textarea id="bSlogan"></textarea></label>
+        </div>
+        <button class="btn green" onclick="saveBusinessPro()">Save Business Identity</button>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head"><div><h2>Business Controls</h2><p class="muted2">Operational defaults and access rules.</p></div></div>
+        <div class="switch-row"><span><b>Business Day</b><small class="muted2" id="businessDayText"></small></span><button id="businessDayBtn" class="btn red" onclick="toggleBusinessDayAdmin()">Close Day</button></div>
+        <div class="switch-row"><span><b>Allow Staff Registration</b><small class="muted2">Accept new applications.</small></span><input id="cfgRegistration" type="checkbox"></div>
+        <div class="switch-row"><span><b>Large Expense Approval</b><small class="muted2">Require approval over the configured limit.</small></span><input id="cfgExpenseApproval" type="checkbox"></div>
+        <div class="switch-row"><span><b>Inventory Auto Deduction</b><small class="muted2">Reduce linked stock after transactions.</small></span><input id="cfgInventoryAuto" type="checkbox"></div>
+        <div class="form-grid" style="margin-top:12px"><label>Large expense limit<input id="cfgExpenseLimit" type="number" min="0"></label><label>Cash difference warning<input id="cfgCashDifference" type="number" min="0"></label></div>
+        <button class="btn green" onclick="saveBusinessRules()">Save Business Controls</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-view" id="view-receipts">
+    <div class="panel-grid">
+      <article class="panel-card">
+        <div class="panel-head"><div><h2>Receipt Behaviour Control</h2><p class="muted2">Configure exactly what appears and how receipt printing behaves.</p></div></div>
+        <div class="form-grid">
+          <label>Receipt title<input id="rTitle"></label><label>Number prefix<input id="rPrefix"></label>
+          <label>Paper size<select id="rPaper"><option>80mm</option><option>A5</option><option>A4</option></select></label>
+          <label>Orientation<select id="rOrientation"><option>Portrait</option><option>Landscape</option></select></label>
+          <label>Copies<input id="rCopies" type="number" min="1" max="10"></label><label>Starting number<input id="rStart" type="number" min="1"></label>
+          <label class="full">Thank-you message<input id="rThanks"></label><label class="full">Footer message<textarea id="rFooter"></textarea></label>
+        </div>
+        <div class="chip-grid" id="receiptOptions"></div>
+        <div style="margin-top:14px" class="action-menu"><button class="btn green" onclick="saveReceiptControl()">Save Receipt Settings</button><button class="btn secondary" onclick="testPrintReceipt()">Test Print</button></div>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head"><div><h2>Live Receipt Preview</h2><p class="muted2">Updates from the saved business and receipt settings.</p></div></div>
+        <div class="receipt-preview" id="receiptPreview"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-view" id="view-services">
+    <article class="panel-card">
+      <div class="panel-head"><div><h2>Services Control Manager</h2><p class="muted2">Securely manage selling price, backend cost, minimum price, status and inventory links.</p></div><button class="btn green" onclick="openServiceEditor()">＋ Add Service</button></div>
+      <div class="admin-toolbar">
+        <input id="serviceSearchAdmin" placeholder="Search service..." oninput="renderServicesAdmin()">
+        <select id="serviceStatusAdmin" onchange="renderServicesAdmin()"><option value="">All statuses</option><option>active</option><option>disabled</option><option>archived</option></select>
+        <select id="servicePageSize" onchange="state.services.page=1;renderServicesAdmin()"><option>10</option><option>25</option><option>50</option><option>100</option></select>
+      </div>
+      <div class="scroll-box"><table id="servicesAdminTable"></table></div>
+      <div class="pagination" id="servicesPagination"></div>
+    </article>
+  </section>
+</div>
+
+<script>
+endLayout();
+const state={users:{page:1},regs:{page:1},services:{page:1},view:'overview'};
+const modules=['dashboard','add-record','records','expenses','services','customers','inventory','reports','tasks','payroll','notifications','profile','admin','audit','backup','settings','command'];
+const actions=['view','add','edit','remove','approve','print','export','restore','manage_settings','view_sensitive'];
+const defaultRoles=['superadmin','admin','manager','accountant','cashier','inventory','staff'];
+const safe=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const statusTag=s=>`<span class="badge-dot ${['disabled','suspended','rejected','archived'].includes(s)?'red':s==='pending'?'amber':''}">${safe(s||'active')}</span>`;
+function pageSlice(list,group,size){const total=Math.max(1,Math.ceil(list.length/size));state[group].page=Math.min(state[group].page,total);const start=(state[group].page-1)*size;return {rows:list.slice(start,start+size),total,start,pages:total};}
+function pager(el,group,total,pages,size,label,render){el.innerHTML=`<span>Showing ${total?((state[group].page-1)*size+1):0}–${Math.min(state[group].page*size,total)} of ${total} ${label}</span><div class="pages"><button ${state[group].page===1?'disabled':''}>First</button><button ${state[group].page===1?'disabled':''}>Previous</button>${Array.from({length:Math.min(pages,7)},(_,i)=>{let p=i+1;return `<button class="${p===state[group].page?'active':''}" data-p="${p}">${p}</button>`}).join('')}<button ${state[group].page===pages?'disabled':''}>Next</button><button ${state[group].page===pages?'disabled':''}>Last</button></div>`;const b=el.querySelectorAll('button');b[0].onclick=()=>{state[group].page=1;render()};b[1].onclick=()=>{state[group].page--;render()};el.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{state[group].page=+x.dataset.p;render()});b[b.length-2].onclick=()=>{state[group].page++;render()};b[b.length-1].onclick=()=>{state[group].page=pages;render()};}
+function showView(name){state.view=name;document.querySelectorAll('.admin-view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));document.querySelectorAll('#adminTabs button').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='approvals')renderApprovalRequests();window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('#adminTabs button').forEach(x=>x.onclick=()=>showView(x.dataset.view));
+function adminModal(title,body,saveText,onSave){const o=document.getElementById('modalOverlay');o.innerHTML=`<div class="modal modal-wide"><h2>${title}</h2>${body}<div class="modal-actions"><button class="btn green" id="adminModalSave">${saveText}</button><button class="btn gray" id="adminModalCancel">Cancel</button></div></div>`;o.classList.add('show');adminModalCancel.onclick=()=>o.classList.remove('show');adminModalSave.onclick=()=>onSave(o);}
+function overviewEl(id){return document.getElementById(id)}
+function overviewNum(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function overviewDate(v){if(!v)return null;const d=new Date(v);if(!isNaN(d))return d;const m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){const x=new Date(+m[3],+m[2]-1,+m[1]);if(!isNaN(x))return x}return null}
+function overviewSameDay(v,d=new Date()){const x=overviewDate(v);return !!x&&x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()&&x.getDate()===d.getDate()}
+function overviewSameMonth(v,d=new Date()){const x=overviewDate(v);return !!x&&x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()}
+function overviewRecordAmount(r){return overviewNum(r.amountToCollect??r.amount??r.total??r.grossTotal)}
+function overviewRecordExpense(r){return overviewNum(r.totalExpense??r.expense??r.cost)}
+function overviewRecordProfit(r){const explicit=r.profit??r.actualProfit;return explicit!=null?overviewNum(explicit):overviewRecordAmount(r)-overviewRecordExpense(r)}
+function overviewRecordDate(r){return r.date||r.time||r.createdAt||r.datetime}
+function overviewExpenseDate(e){return e.date||e.time||e.createdAt}
+function overviewPct(current,previous){if(previous===0)return current>0?100:0;return ((current-previous)/Math.abs(previous))*100}
+function overviewTrend(pct){const up=pct>=0;return `<span class="trend ${up?'up':'down'}">${up?'▲':'▼'} ${Math.abs(pct).toFixed(1)}%</span>`}
+function overviewMetric(label,value,icon,sub='',tone='',action=''){return `<div class="overview-metric ${tone}${action?' overview-clickable':''}" ${action?`role="button" tabindex="0" data-overview-action="${safe(action)}"`:''}><div class="metric-icon">${icon}</div><div class="metric-copy"><small>${safe(label)}</small><b>${safe(value)}</b>${sub?`<span>${sub}</span>`:''}</div></div>`}
+function overviewListItem(icon,title,value,sub='',tone='',action=''){return `<div class="overview-list-item ${tone}${action?' overview-clickable':''}" ${action?`role="button" tabindex="0" data-overview-action="${safe(action)}"`:''}><span class="list-icon">${icon}</span><div><b>${safe(title)}</b>${sub?`<small>${safe(sub)}</small>`:''}</div><strong>${safe(value)}</strong></div>`}
+function businessDayState(){const c=load('adminConfig',{}),b=load('businessDay',null);if(b&&b.status)return {open:b.status!=='closed',meta:b};return {open:c.businessDayOpen!==false,meta:c}}
+function overviewData(){
+  const users=load('users'),regs=load('registrations'),records=load('records').filter(r=>!r.deleted),expenses=load('expenses'),inventory=load('inventory').filter(i=>!i.archived),payroll=load('payroll'),tasks=load('tasks'),customers=load('customers').filter(c=>!c.archived),services=load('services').filter(s=>(s.status||'active')!=='archived'&&!s.archived),audit=load('audit'),backups=load('backups'),notifications=load('notifications');
+  const now=new Date(),yesterday=new Date(now);yesterday.setDate(now.getDate()-1);
+  const todayRecords=records.filter(r=>overviewSameDay(overviewRecordDate(r),now)),yRecords=records.filter(r=>overviewSameDay(overviewRecordDate(r),yesterday));
+  const todayExpenses=expenses.filter(e=>overviewSameDay(overviewExpenseDate(e),now)),yExpenses=expenses.filter(e=>overviewSameDay(overviewExpenseDate(e),yesterday));
+  const todaySales=todayRecords.reduce((s,r)=>s+overviewRecordAmount(r),0),ySales=yRecords.reduce((s,r)=>s+overviewRecordAmount(r),0);
+  const todayExpense=todayExpenses.reduce((s,e)=>s+overviewNum(e.amount),0),yExpense=yExpenses.reduce((s,e)=>s+overviewNum(e.amount),0);
+  const todayProfit=todayRecords.reduce((s,r)=>s+overviewRecordProfit(r),0)-todayExpense,yProfit=yRecords.reduce((s,r)=>s+overviewRecordProfit(r),0)-yExpense;
+  const monthRecords=records.filter(r=>overviewSameMonth(overviewRecordDate(r),now)),monthExpenses=expenses.filter(e=>overviewSameMonth(overviewExpenseDate(e),now));
+  const monthSales=monthRecords.reduce((s,r)=>s+overviewRecordAmount(r),0),monthExpense=monthExpenses.reduce((s,e)=>s+overviewNum(e.amount),0),monthProfit=monthRecords.reduce((s,r)=>s+overviewRecordProfit(r),0)-monthExpense;
+  const lowStock=inventory.filter(i=>overviewNum(i.qty??i.quantity)<=overviewNum(i.min??i.minimum??i.minimumStock)),outStock=inventory.filter(i=>overviewNum(i.qty??i.quantity)<=0);
+  const inventoryValue=inventory.reduce((s,i)=>s+overviewNum(i.qty??i.quantity)*overviewNum(i.cost??i.unitCost),0);
+  const debt=customers.reduce((s,c)=>s+overviewNum(c.debt??c.balance??c.outstanding),0);
+  const pendingPayroll=payroll.filter(p=>String(p.status||'pending').toLowerCase()!=='paid'&&String(p.status||'pending').toLowerCase()!=='approved');
+  const failed=audit.filter(a=>/failed login/i.test(a.action||'')&&overviewSameDay(a.time,now));
+  const online=current()?1:0;
+  const day=businessDayState();
+  return {users,regs,records,expenses,inventory,payroll,tasks,customers,services,audit,backups,notifications,now,yesterday,todayRecords,yRecords,todayExpenses,yExpenses,todaySales,ySales,todayExpense,yExpense,todayProfit,yProfit,monthRecords,monthExpenses,monthSales,monthExpense,monthProfit,lowStock,outStock,inventoryValue,debt,pendingPayroll,failed,online,day};
+}
+function renderKpis(){
+  const d=overviewData(),req=pendingRequests().filter(x=>x.status==='pending');
+  const values=[['Total Users',d.users.length,'👥'],['Active Staff',d.users.filter(x=>x.status==='active'&&x.role!=='superadmin').length,'✅'],['Pending Registrations',d.regs.filter(x=>x.status==='pending').length,'📝'],['Pending Approvals',req.length,'⏳'],['Low Stock',d.lowStock.length,'📦'],['Failed Logins Today',d.failed.length,'🔐'],['Today Records',d.todayRecords.length,'🧾'],['Business Status',d.day.open?'Active':'Closed','🏪']];
+  adminKpis.innerHTML=values.map(x=>`<div class="admin-kpi"><span>${x[2]}</span><b>${safe(x[1])}</b><small>${x[0]}</small></div>`).join('');
+}
+function renderOverview(){
+  const d=overviewData(),req=pendingRequests().filter(x=>x.status==='pending'),today=d.now;
+  const activeUsers=d.users.filter(x=>x.status==='active').length,disabled=d.users.filter(x=>['disabled','suspended','archived'].includes(String(x.status||'').toLowerCase())).length;
+  const openTasks=d.tasks.filter(t=>!['completed','approved'].includes(String(t.status||'').toLowerCase())),overdue=d.tasks.filter(t=>{const due=overviewDate(t.due);return due&&due<today&&!['completed','approved'].includes(String(t.status||'').toLowerCase())});
+  const pendingRegs=d.regs.filter(x=>x.status==='pending').length;
+  const latestBackup=d.backups[0];
+  const settings=load('settings',{}),biz=settings.business||{};
+  const healthPenalty=Math.min(60,d.failed.length*5+d.lowStock.length*3+d.outStock.length*6+req.length*2+(latestBackup?0:10));
+  const health=Math.max(40,100-healthPenalty);
+  const healthLabel=health>=85?'Healthy':health>=65?'Needs Attention':'At Risk';
+  overviewEl('overviewBusinessStatus').textContent=d.day.open?'Active':'Closed';
+  overviewEl('overviewBusinessStatus').className=d.day.open?'status-good':'status-bad';
+  overviewEl('overviewSystemHealth').textContent=`${healthLabel} · ${health}/100`;
+  overviewEl('overviewLastBackup').textContent=latestBackup?.time||'No backup recorded';
+  overviewEl('overviewCurrentUser').textContent=current()?.name||'-';
+  overviewEl('overviewDayBadge').textContent=d.day.open?'Active':'Closed';
+  overviewEl('overviewDayBadge').className='badge-dot '+(d.day.open?'':'red');
+  overviewEl('overviewDayTitle').textContent=d.day.open?'Business is Active':'Business is Closed';
+  overviewEl('overviewDayMeta').textContent=d.day.open?'New transactions are currently allowed.':'New records are locked until an Admin reopens the business.';
+  overviewEl('overviewDayIcon').textContent=d.day.open?'🏪':'🔒';
+  const exec=[
+    ['Total Users',d.users.length,'👥',`${activeUsers} active`,'','admin:users'],['Active Staff',d.users.filter(x=>x.status==='active'&&x.role!=='superadmin').length,'🧑‍💼',`${disabled} restricted`,'','admin:users'],['Pending Registrations',pendingRegs,'📝','Awaiting review','','admin:registrations'],['Pending Approvals',req.length,'⏳','Across all queues','','admin:approvals'],
+    ["Today's Sales",money(d.todaySales),'💰',`${d.todayRecords.length} transaction(s)`,'good','page:records.html'],["Today's Expenses",money(d.todayExpense),'💸',`${d.todayExpenses.length} expense(s)`,'warn','page:expenses.html'],["Today's Net Profit",money(d.todayProfit),'📈','Sales profit less expenses',d.todayProfit<0?'bad':'good','page:reports.html'],['Outstanding Debt',money(d.debt),'🧾','Customer balances','','page:customers.html'],
+    ['Inventory Value',money(d.inventoryValue),'📦',`${d.lowStock.length} low stock`,'','page:inventory.html'],['Pending Payroll',d.pendingPayroll.length,'💵','Awaiting completion','','page:payroll.html'],['Open Tasks',openTasks.length,'📋',`${overdue.length} overdue`,overdue.length?'warn':'','page:tasks.html'],['Failed Logins Today',d.failed.length,'🛡️','Security monitoring',d.failed.length?'bad':'good','admin:security']
+  ];
+  overviewEl('overviewExecutiveStats').innerHTML=exec.map(x=>overviewMetric(...x)).join('');
+
+  const alerts=[];
+  if(!d.day.open)alerts.push({icon:'🔒',title:'Business day is closed',sub:'New records are locked.',action:"toggleBusinessDayAdmin()",label:'Review'});
+  if(pendingRegs)alerts.push({icon:'👤',title:`${pendingRegs} staff registration${pendingRegs>1?'s':''} pending`,sub:'Applicants are waiting for review.',action:"showView('registrations')",label:'Review'});
+  if(req.length)alerts.push({icon:'✅',title:`${req.length} approval request${req.length>1?'s':''} pending`,sub:'Decisions are required.',action:"showView('approvals')",label:'Open'});
+  if(d.lowStock.length)alerts.push({icon:'📦',title:`${d.lowStock.length} low-stock item${d.lowStock.length>1?'s':''}`,sub:d.lowStock.slice(0,3).map(x=>x.name).join(', '),action:"location.href='inventory.html'",label:'Inventory'});
+  if(d.outStock.length)alerts.push({icon:'⛔',title:`${d.outStock.length} item${d.outStock.length>1?'s are':' is'} out of stock`,sub:'Restocking is recommended.',action:"location.href='inventory.html'",label:'Restock'});
+  if(d.failed.length)alerts.push({icon:'🛡️',title:`${d.failed.length} failed login attempt${d.failed.length>1?'s':''} today`,sub:'Review security events.',action:"showView('security')",label:'Security'});
+  if(!latestBackup)alerts.push({icon:'💾',title:'No backup recorded',sub:'Create a full backup to protect business data.',action:"location.href='backup.html'",label:'Backup'});
+  overviewEl('criticalAlertCount').textContent=alerts.length;
+  overviewEl('criticalAlerts').innerHTML=alerts.length?alerts.map(a=>`<div class="alert-row"><span>${a.icon}</span><div><b>${safe(a.title)}</b><small>${safe(a.sub)}</small></div><button onclick="${a.action}">${safe(a.label)}</button></div>`).join(''):'<div class="overview-empty-good">✅ No critical alert at this time.</div>';
+
+  const typeCounts={};req.forEach(r=>typeCounts[r.type]=(typeCounts[r.type]||0)+1);if(pendingRegs&&!typeCounts.Registration)typeCounts.Registration=pendingRegs;
+  const approvalTypes=['Registration','Record Edit','Record Delete','Expense Approval','Payroll Approval','Stock Adjustment','Service Price Change','Password Reset'];
+  overviewEl('overviewApprovalSummary').innerHTML=approvalTypes.map(t=>`<button onclick="openApprovalType('${safe(t)}')"><b>${typeCounts[t]||0}</b><span>${safe(t)}</span></button>`).join('');
+
+  const cash=d.todayRecords.filter(r=>/cash/i.test(r.paymentMethod||r.method||'')).reduce((s,r)=>s+overviewNum(r.amountPaid??r.amount),0);
+  const transfer=d.todayRecords.filter(r=>/transfer|bank|opay|palmpay|moniepoint/i.test(r.paymentMethod||r.method||'')).reduce((s,r)=>s+overviewNum(r.amountPaid??r.amount),0);
+  const pos=d.todayRecords.filter(r=>/pos/i.test(r.paymentMethod||r.method||'')).reduce((s,r)=>s+overviewNum(r.amountPaid??r.amount),0);
+  const credit=d.todayRecords.reduce((s,r)=>s+overviewNum(r.balance),0);
+  const financial=[['Cash Received',money(cash),'💵'],['Transfer Received',money(transfer),'🏦'],['POS Received',money(pos),'💳'],['Credit Sales',money(credit),'🧾'],['Total Expenses',money(d.todayExpense),'💸'],['Net Profit',money(d.todayProfit),'📈'],['Expected Cash',money(d.todaySales-credit),'🧮'],['Outstanding Debt',money(d.debt),'⚠️']];
+  overviewEl('overviewFinancialStats').innerHTML=financial.map(x=>overviewMetric(x[0],x[1],x[2],'','','page:reports.html')).join('');
+
+  const days=[];for(let i=6;i>=0;i--){const dt=new Date(today);dt.setDate(today.getDate()-i);const rec=d.records.filter(r=>overviewSameDay(overviewRecordDate(r),dt)),exp=d.expenses.filter(e=>overviewSameDay(overviewExpenseDate(e),dt));const sales=rec.reduce((s,r)=>s+overviewRecordAmount(r),0),cost=exp.reduce((s,e)=>s+overviewNum(e.amount),0),profit=rec.reduce((s,r)=>s+overviewRecordProfit(r),0)-cost;days.push({label:dt.toLocaleDateString(undefined,{weekday:'short'}),sales,cost,profit})}
+  const max=Math.max(1,...days.flatMap(x=>[x.sales,x.cost,Math.max(0,x.profit)]));
+  overviewEl('overviewPerformanceChart').innerHTML=days.map(x=>`<div class="bar-day"><div class="bar-stack"><i class="bar sales" style="height:${Math.max(3,x.sales/max*100)}%" title="Sales ${money(x.sales)}"></i><i class="bar expense" style="height:${Math.max(3,x.cost/max*100)}%" title="Expenses ${money(x.cost)}"></i><i class="bar profit" style="height:${Math.max(3,Math.max(0,x.profit)/max*100)}%" title="Profit ${money(x.profit)}"></i></div><span>${x.label}</span></div>`).join('');
+  overviewEl('overviewPerformanceLegend').innerHTML='<span><i class="legend sales"></i> Sales</span><span><i class="legend expense"></i> Expenses</span><span><i class="legend profit"></i> Profit</span>';
+
+  const salesPct=overviewPct(d.todaySales,d.ySales),expensePct=overviewPct(d.todayExpense,d.yExpense),profitPct=overviewPct(d.todayProfit,d.yProfit);
+  overviewEl('overviewComparisons').innerHTML=[['Sales',money(d.todaySales),salesPct],['Expenses',money(d.todayExpense),expensePct],['Profit',money(d.todayProfit),profitPct],['Transactions',String(d.todayRecords.length),overviewPct(d.todayRecords.length,d.yRecords.length)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b>${overviewTrend(x[2])}</div>`).join('');
+
+  const staffMap={};d.records.forEach(r=>{const n=r.staff||r.addedBy||r.user||'Unknown';staffMap[n]=staffMap[n]||{records:0,sales:0,profit:0};staffMap[n].records++;staffMap[n].sales+=overviewRecordAmount(r);staffMap[n].profit+=overviewRecordProfit(r)});const staffRows=Object.entries(staffMap).sort((a,b)=>b[1].sales-a[1].sales).slice(0,5);
+  overviewEl('overviewStaffPerformance').innerHTML=staffRows.length?staffRows.map(([n,v],i)=>overviewListItem(i===0?'🏆':'👤',n,money(v.sales),`${v.records} records · ${money(v.profit)} profit`)).join(''):overviewListItem('👥','No staff activity','0','No transaction activity yet.');
+
+  const serviceMap={};d.records.forEach(r=>{const n=r.service||r.serviceName||'Unknown';serviceMap[n]=serviceMap[n]||{count:0,revenue:0,profit:0};serviceMap[n].count++;serviceMap[n].revenue+=overviewRecordAmount(r);serviceMap[n].profit+=overviewRecordProfit(r)});const serviceRows=Object.entries(serviceMap).sort((a,b)=>b[1].profit-a[1].profit).slice(0,5);
+  overviewEl('overviewServicePerformance').innerHTML=serviceRows.length?serviceRows.map(([n,v],i)=>overviewListItem(i===0?'⭐':'🛠️',n,money(v.profit),`${v.count} uses · ${money(v.revenue)} revenue`,v.profit<0?'danger':'' )).join(''):overviewListItem('🛠️','No service activity','0','No service transactions yet.');
+
+  overviewEl('overviewInventorySummary').innerHTML=[overviewListItem('📦','Inventory Value',money(d.inventoryValue),`${d.inventory.length} active items`,'','page:inventory.html'),overviewListItem('⚠️','Low Stock',d.lowStock.length,'At or below minimum level',d.lowStock.length?'warning':'','page:inventory.html'),overviewListItem('⛔','Out of Stock',d.outStock.length,'Requires restocking',d.outStock.length?'danger':'','page:inventory.html')].join('');
+  const vip=d.customers.filter(c=>/vip/i.test(c.type||'')).length,debtors=d.customers.filter(c=>overviewNum(c.debt??c.balance)>0).length,newToday=d.customers.filter(c=>overviewSameDay(c.time||c.createdAt,today)).length,topCustomer=[...d.customers].sort((a,b)=>overviewNum(b.spent)-overviewNum(a.spent))[0];
+  overviewEl('overviewCustomerSummary').innerHTML=[overviewListItem('👥','Total Customers',d.customers.length,`${newToday} new today`),overviewListItem('💎','VIP Customers',vip,'High-value customers'),overviewListItem('🧾','Debtors',debtors,money(d.debt)+' outstanding',debtors?'warning':''),overviewListItem('🏆','Top Customer',topCustomer?.name||'-',topCustomer?money(topCustomer.spent||0)+' total spend':'No customer spending yet')].join('');
+
+  const monthPayroll=d.payroll.filter(p=>overviewSameMonth(p.time||p.date,today)||String(p.month||'').toLowerCase().includes(today.toLocaleString('en',{month:'long'}).toLowerCase())),paidPayroll=monthPayroll.filter(p=>/paid|approved/i.test(p.status||'')),payrollTotal=monthPayroll.reduce((s,p)=>s+overviewNum(p.net),0),payrollPaid=paidPayroll.reduce((s,p)=>s+overviewNum(p.net),0);
+  overviewEl('overviewPayrollSummary').innerHTML=[overviewListItem('💵','Monthly Payroll',money(payrollTotal),`${monthPayroll.length} entries`),overviewListItem('✅','Paid / Approved',money(payrollPaid),`${paidPayroll.length} entries`),overviewListItem('⏳','Pending Payroll',monthPayroll.length-paidPayroll.length,'Awaiting action',(monthPayroll.length-paidPayroll.length)?'warning':'')].join('');
+
+  const completed=d.tasks.filter(t=>/completed|approved/i.test(t.status||'')),inProgress=d.tasks.filter(t=>/progress/i.test(t.status||''));
+  overviewEl('overviewTaskSummary').innerHTML=[overviewListItem('📋','Total Tasks',d.tasks.length,`${openTasks.length} still open`),overviewListItem('🔄','In Progress',inProgress.length,'Currently being worked'),overviewListItem('✅','Completed',completed.length,'Finished tasks'),overviewListItem('⏰','Overdue',overdue.length,'Past due date',overdue.length?'danger':'')].join('');
+
+  const locked=d.users.filter(u=>['disabled','suspended'].includes(String(u.status||'').toLowerCase())).length;
+  overviewEl('overviewSecuritySummary').innerHTML=[overviewListItem('🛡️','Failed Logins Today',d.failed.length,'Authentication failures',d.failed.length?'danger':''),overviewListItem('🔒','Restricted Accounts',locked,'Disabled or suspended'),overviewListItem('🟢','Active Session',d.online,current()?.name||'No active session'),overviewListItem('📜','Security Events',d.audit.filter(a=>/security|login|password|role|permission/i.test((a.module||'')+' '+(a.action||''))).length,'Recorded in audit log')].join('');
+
+  let storageBytes=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);storageBytes+=(k?.length||0)+(localStorage.getItem(k)?.length||0)}}catch(e){}
+  overviewEl('overviewSystemSummary').innerHTML=[overviewListItem('💾','Last Backup',latestBackup?.time||'Not available',latestBackup?.status||'Create a backup soon',latestBackup?'':'warning'),overviewListItem('🗄️','Offline Storage',(storageBytes/1024).toFixed(1)+' KB','Local browser storage'),overviewListItem('❤️','System Health',health+'/100',healthLabel,health<65?'danger':health<85?'warning':''),overviewListItem('📦','System Version','BOS Enterprise v1.4.3','Admin Overview build')].join('');
+
+  const goals=load('adminOverviewGoals',{dailySales:100000,monthlyRevenue:1000000,monthlyProfit:300000,customerGrowth:20});const monthNewCustomers=d.customers.filter(c=>overviewSameMonth(c.time||c.createdAt,today)).length;
+  const goalRows=[['Daily Sales',d.todaySales,goals.dailySales,'💰'],['Monthly Revenue',d.monthSales,goals.monthlyRevenue,'📊'],['Monthly Profit',d.monthProfit,goals.monthlyProfit,'📈'],['Customer Growth',monthNewCustomers,goals.customerGrowth,'👥']];
+  overviewEl('overviewGoals').innerHTML=goalRows.map(([label,val,target,icon])=>{const pct=Math.min(100,target?val/target*100:0);return `<div class="goal-row"><div><span>${icon} ${safe(label)}</span><b>${label==='Customer Growth'?safe(val):money(val)} / ${label==='Customer Growth'?safe(target):money(target)}</b></div><div class="progress-track"><i style="width:${pct}%"></i></div><small>${pct.toFixed(0)}% complete</small></div>`}).join('');
+
+  const insights=[];
+  if(salesPct>0)insights.push(`Sales increased ${Math.abs(salesPct).toFixed(1)}% compared with yesterday.`);else if(salesPct<0)insights.push(`Sales decreased ${Math.abs(salesPct).toFixed(1)}% compared with yesterday.`);else insights.push('Sales are unchanged compared with yesterday.');
+  if(serviceRows[0])insights.push(`${serviceRows[0][0]} is currently the highest-profit service in recorded activity.`);
+  if(d.lowStock.length)insights.push(`${d.lowStock.length} inventory item${d.lowStock.length>1?'s need':' needs'} restocking attention.`);
+  if(req.length)insights.push(`${req.length} approval request${req.length>1?'s are':' is'} waiting for management action.`);
+  if(d.debt>0)insights.push(`Customers currently owe ${money(d.debt)} in outstanding balances.`);
+  if(!latestBackup)insights.push('No backup is recorded. Create a backup to reduce data-loss risk.');
+  overviewEl('overviewInsights').innerHTML=insights.map((x,i)=>`<div><span>${['💡','📈','📦','✅','🧾','💾'][i%6]}</span><p>${safe(x)}</p></div>`).join('');
+
+  const rows=d.audit.filter(x=>/Admin|Business|User|Role|Permission|Security|Payroll|Inventory|Service/i.test((x.module||'')+' '+(x.action||''))).slice(0,30);
+  overviewEl('recentAdminActivity').innerHTML='<tr><th>Date</th><th>User</th><th>Role</th><th>Action</th><th>Module</th><th>Status</th><th>Details</th></tr>'+rows.map(x=>`<tr><td>${safe(x.time||'-')}</td><td>${safe(x.user||'-')}</td><td>${safe(x.role||'-')}</td><td>${safe(x.action||'-')}</td><td>${safe(x.module||'-')}</td><td>${safe(x.status||'Success')}</td><td>${safe(x.details||'-')}</td></tr>`).join('')+(rows.length?'':'<tr><td colspan="7" class="empty">No administration activity recorded yet.</td></tr>');
+
+  const notes=load('adminOverviewNotes','');overviewEl('overviewAdminNotes').value=notes;
+  applyOverviewWidgetPreferences();
+}
+function runOverviewAction(action){
+  if(!action)return;
+  if(action.startsWith('admin:')){showView(action.slice(6));return;}
+  if(action.startsWith('page:')){location.href=action.slice(5);return;}
+}
+function openApprovalType(type){
+  showView('approvals');
+  if(window.approvalType){approvalType.value=[...approvalType.options].some(o=>o.value===type)?type:'';renderApprovalRequests();}
+}
+function bindOverviewInteractions(){
+  const root=document.getElementById('view-overview');if(!root||root.dataset.bound==='1')return;root.dataset.bound='1';
+  root.addEventListener('click',e=>{const el=e.target.closest('[data-overview-action]');if(el)runOverviewAction(el.dataset.overviewAction);});
+  root.addEventListener('keydown',e=>{const el=e.target.closest('[data-overview-action]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();runOverviewAction(el.dataset.overviewAction);}});
+}
+function overviewAutoRefresh(){
+  if(state.view!=='overview'||document.hidden)return;
+  renderKpis();renderOverview();
+}
+function startOverviewLiveBehavior(){
+  bindOverviewInteractions();
+  window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('bos_'))overviewAutoRefresh();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)overviewAutoRefresh();});
+  window.addEventListener('focus',overviewAutoRefresh);
+  setInterval(overviewAutoRefresh,15000);
+}
+function refreshAdminOverview(){renderKpis();renderOverview();bindOverviewInteractions();overviewEl('overviewNoteSaved').textContent='Updated '+new Date().toLocaleTimeString()}
+function saveOverviewNotes(){save('adminOverviewNotes',overviewEl('overviewAdminNotes').value);overviewEl('overviewNoteSaved').textContent='Saved '+new Date().toLocaleTimeString();log('Admin notes updated','Admin Overview');}
+function editOverviewGoals(){const g=load('adminOverviewGoals',{dailySales:100000,monthlyRevenue:1000000,monthlyProfit:300000,customerGrowth:20});const daily=prompt('Daily sales goal',g.dailySales);if(daily===null)return;const revenue=prompt('Monthly revenue goal',g.monthlyRevenue);if(revenue===null)return;const profit=prompt('Monthly profit goal',g.monthlyProfit);if(profit===null)return;const customers=prompt('Monthly new customer goal',g.customerGrowth);if(customers===null)return;save('adminOverviewGoals',{dailySales:overviewNum(daily),monthlyRevenue:overviewNum(revenue),monthlyProfit:overviewNum(profit),customerGrowth:overviewNum(customers)});log('Business goals updated','Admin Overview');renderOverview();}
+function showBusinessDayHistory(){const rows=load('audit').filter(a=>/business day|business opened|business closed/i.test((a.module||'')+' '+(a.action||''))).slice(0,50);adminModal('Business Day History',`<div class="scroll-box"><table><tr><th>Date</th><th>User</th><th>Action</th><th>Details</th></tr>${rows.map(x=>`<tr><td>${safe(x.time||'-')}</td><td>${safe(x.user||'-')}</td><td>${safe(x.action||'-')}</td><td>${safe(x.details||'-')}</td></tr>`).join('')||'<tr><td colspan="4">No business-day history recorded.</td></tr>'}</table></div>`,'Close',o=>o.classList.remove('show'));}
+function overviewWidgetKeys(){return [...document.querySelectorAll('[data-overview-widget]')].map(x=>x.dataset.overviewWidget)}
+function applyOverviewWidgetPreferences(){const hidden=load('adminOverviewHiddenWidgets',[]);document.querySelectorAll('[data-overview-widget]').forEach(x=>x.style.display=hidden.includes(x.dataset.overviewWidget)?'none':'');}
+function openOverviewCustomize(){const hidden=load('adminOverviewHiddenWidgets',[]);const labels={executive:'Executive Summary','business-day':'Business Day Control','quick-actions':'Quick Actions',alerts:'Critical Alerts',approvals:'Pending Approvals',financial:'Financial Snapshot',performance:'Business Performance',comparison:'Performance Comparison',staff:'Staff Performance',services:'Services Performance',inventory:'Inventory Summary',customers:'Customer Summary',payroll:'Payroll Summary',tasks:'Task Summary',security:'Security Summary','system-health':'System Health',goals:'Business Goals',intelligence:'Admin Intelligence',notes:'Private Notes',activity:'Recent Activity'};adminModal('Customize Admin Overview',`<p class="muted2">Choose the widgets you want displayed on your Admin Overview.</p><div class="chip-grid">${overviewWidgetKeys().map(k=>`<label><input type="checkbox" class="overview-widget-toggle" value="${k}" ${hidden.includes(k)?'':'checked'}> ${safe(labels[k]||k)}</label>`).join('')}</div>`,'Save Layout',o=>{const off=[...o.querySelectorAll('.overview-widget-toggle:not(:checked)')].map(x=>x.value);save('adminOverviewHiddenWidgets',off);o.classList.remove('show');applyOverviewWidgetPreferences();log('Overview layout customized','Admin Overview');});}
+function updateOverviewClock(){const el=overviewEl('overviewLiveClock');if(el)el.textContent=new Date().toLocaleString();}
+setInterval(updateOverviewClock,1000);updateOverviewClock();
+function roleList(){const c=load('adminConfig',{});return c.roles||defaultRoles;}
+function renderUsersPro(){const q=userSearchPro.value.toLowerCase(),rf=userRolePro.value,sf=userStatusPro.value;let rows=load('users').filter(u=>(!q||[u.name,u.username,u.phone,u.email,u.employeeId].join(' ').toLowerCase().includes(q))&&(!rf||u.role===rf)&&(!sf||u.status===sf));const size=+userPageSize.value||10,p=pageSlice(rows,'users',size);userTablePro.innerHTML='<tr><th>Photo</th><th>Name</th><th>Employee ID</th><th>Username</th><th>Role</th><th>Department</th><th>Status</th><th>Last Login</th><th>Actions</th></tr>'+p.rows.map(u=>`<tr><td>${u.photo?`<img src="${safe(u.photo)}" class="staff-table-photo">`:`<span class="staff-table-avatar">${safe(String(u.name||'U').charAt(0).toUpperCase())}</span>`}</td><td><b>${safe(u.name)}</b><br><small>${safe(u.phone||u.email||'')}</small></td><td>${safe(u.employeeId||u.staffId||('EMP-'+String(u.id||'').slice(-6).toUpperCase()))}</td><td>${safe(u.username)}</td><td>${safe(u.role)}</td><td>${safe(u.department||'General')}</td><td>${statusTag(u.status)}</td><td>${safe(u.lastLogin||'-')}</td><td><div class="action-menu"><button onclick="viewUser('${u.id}')">View</button><button onclick="openUserEditor('${u.id}')">Edit</button><button onclick="viewStaffId('${u.id}')">ID Card</button><button onclick="downloadStaffIdPdf('${u.id}')">PDF</button><button onclick="resetPasswordPro('${u.id}')">Reset</button><button onclick="toggleUserStatus('${u.id}')">${u.status==='active'?'Disable':'Enable'}</button><button onclick="archiveUser('${u.id}')">Archive</button></div></td></tr>`).join('')||'<tr><td colspan="9" class="empty">No users found.</td></tr>';pager(userPagination,'users',rows.length,p.pages,size,'users',renderUsersPro);}
+function openUserEditor(id=''){const users=load('users'),u=users.find(x=>x.id===id)||{id:'',name:'',username:'',password:'',role:'staff',status:'active',department:'General',position:'Staff',phone:'',email:'',address:''};adminModal(u.id?'Edit User':'Add User',`<div class="form-grid"><label>Full name<input id="euName" value="${safe(u.name)}"></label><label>Username<input id="euUsername" value="${safe(u.username)}"></label><label>Password<input id="euPassword" type="password" value="${safe(u.password)}"></label><label>Role<select id="euRole">${roleList().map(r=>`<option ${u.role===r?'selected':''}>${safe(r)}</option>`).join('')}</select></label><label>Department<input id="euDepartment" value="${safe(u.department||'General')}"></label><label>Position<input id="euPosition" value="${safe(u.position||'Staff')}"></label><label>Phone<input id="euPhone" value="${safe(u.phone||'')}"></label><label>Email<input id="euEmail" value="${safe(u.email||'')}"></label><label>Status<select id="euStatus">${['active','disabled','suspended','pending'].map(s=>`<option ${u.status===s?'selected':''}>${s}</option>`).join('')}</select></label><label>Employee ID<input id="euEmployeeId" value="${safe(u.employeeId||u.staffId||'')}"></label><label>Profile Photo<input id="euPhoto" type="file" accept="image/*"></label><label class="full">Address<textarea id="euAddress">${safe(u.address||'')}</textarea></label></div>`,u.id?'Save Changes':'Create User',o=>{if(!euName.value.trim()||!euUsername.value.trim()||!euPassword.value){showAlert('error','Missing Information','Name, username and password are required.');return}if(users.some(x=>x.username.toLowerCase()===euUsername.value.trim().toLowerCase()&&x.id!==u.id)){showAlert('error','Username Exists','Choose another username.');return}const photoFile=euPhoto&&euPhoto.files&&euPhoto.files[0];const data={...u,id:u.id||gid(),employeeId:euEmployeeId.value.trim(),name:euName.value.trim(),username:euUsername.value.trim(),password:euPassword.value,role:euRole.value,status:euStatus.value,department:euDepartment.value,position:euPosition.value,phone:euPhone.value,email:euEmail.value,address:euAddress.value,updatedAt:new Date().toISOString()};if(photoFile){const fr=new FileReader();fr.onload=()=>{data.photo=fr.result;const us=load('users');if(u.id)us[us.findIndex(x=>x.id===u.id)]=data;else us.push({...data,createdAt:new Date().toISOString(),mustChangePassword:true});save('users',us);renderAllAdmin();};fr.readAsDataURL(photoFile)}if(u.id)users[users.findIndex(x=>x.id===u.id)]=data;else users.push({...data,createdAt:new Date().toISOString(),mustChangePassword:true});save('users',users);log(u.id?'User updated':'User created','Admin',data.username);o.classList.remove('show');renderAllAdmin();showAlert('success','Saved','User account has been saved.');});}
+function viewUser(id){
+  const u=load('users').find(x=>x.id===id);if(!u)return;
+  const records=load('records').filter(r=>[r.staffId,r.userId,r.createdById].includes(u.id)||String(r.staff||r.createdBy||'').toLowerCase()===String(u.name||'').toLowerCase());
+  const tasks=load('tasks').filter(t=>[t.assignedToId,t.staffId,t.userId].includes(u.id)||String(t.assignedTo||t.staff||'').toLowerCase()===String(u.name||'').toLowerCase());
+  const payroll=load('payroll').filter(p=>[p.staffId,p.userId,p.employeeId].includes(u.id)||String(p.staff||p.employee||'').toLowerCase()===String(u.name||'').toLowerCase());
+  const audit=load('audit').filter(a=>[a.userId,a.staffId].includes(u.id)||String(a.user||'').toLowerCase()===String(u.name||'').toLowerCase());
+  const initials=String(u.name||u.username||'U').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  const photo=u.photo||u.profilePhoto||u.avatar||'';
+  const employeeId=u.employeeId||u.staffId||('EMP-'+String(u.id||'').slice(-6).toUpperCase());
+  const joined=u.employmentDate||u.createdAt||u.registeredAt||'-';
+  const lastLogin=u.lastLogin||audit.find(a=>/login/i.test(a.action||''))?.date||'-';
+  const totalSales=records.reduce((s,r)=>s+Number(r.amountToCollect??r.amount??r.total??0),0);
+  const completedTasks=tasks.filter(t=>String(t.status||'').toLowerCase()==='completed'||String(t.reviewStatus||'').toLowerCase()==='approved').length;
+  const o=document.getElementById('modalOverlay');
+  o.innerHTML=`<div class="modal staff-profile-modal" role="dialog" aria-modal="true" aria-labelledby="staffProfileTitle">
+    <div class="staff-profile-topbar">
+      <div><span class="eyebrow">Staff Management</span><h2 id="staffProfileTitle">Complete User Profile</h2></div>
+      <button class="icon-close" id="staffProfileClose" aria-label="Close">×</button>
+    </div>
+    <div class="staff-profile-layout">
+      <aside class="staff-profile-aside">
+        <div class="staff-photo">${photo?`<img src="${safe(photo)}" alt="${safe(u.name)} profile photo">`:`<span>${safe(initials)}</span>`}</div>
+        <h3>${safe(u.name||'-')}</h3>
+        <p class="staff-id">${safe(employeeId)}</p>
+        <div class="profile-badges"><span class="role-badge">${safe(u.role||'staff')}</span>${statusTag(u.status)}</div>
+        <p class="profile-subline">${safe(u.position||'Staff')} · ${safe(u.department||'General')}</p>
+        <div class="profile-quick-actions">
+          <button onclick="openUserEditor('${u.id}')">Edit Profile</button>
+          <button onclick="resetPasswordPro('${u.id}')">Reset Password</button>
+          <button onclick="toggleUserStatus('${u.id}')">${u.status==='active'?'Disable':'Enable'} Account</button>
+        </div>
+      </aside>
+      <section class="staff-profile-main">
+        <div class="profile-stat-grid">
+          <div><b>${records.length}</b><span>Records Added</span></div>
+          <div><b>${money(totalSales)}</b><span>Sales Generated</span></div>
+          <div><b>${completedTasks}</b><span>Tasks Completed</span></div>
+          <div><b>${payroll.length}</b><span>Payroll Entries</span></div>
+        </div>
+        <div class="profile-section"><h4>Account & Employment</h4><div class="profile-info-grid">
+          <div><span>Username</span><b>${safe(u.username||'-')}</b></div><div><span>Employee ID</span><b>${safe(employeeId)}</b></div>
+          <div><span>Role</span><b>${safe(u.role||'-')}</b></div><div><span>Department</span><b>${safe(u.department||'-')}</b></div>
+          <div><span>Position</span><b>${safe(u.position||'-')}</b></div><div><span>Branch</span><b>${safe(u.branch||'Main Branch')}</b></div>
+          <div><span>Employment Type</span><b>${safe(u.employmentType||u.salaryType||'-')}</b></div><div><span>Member Since</span><b>${safe(joined)}</b></div>
+          <div><span>Supervisor</span><b>${safe(u.supervisor||'-')}</b></div><div><span>Last Login</span><b>${safe(lastLogin)}</b></div>
+        </div></div>
+        <div class="profile-section"><h4>Contact Information</h4><div class="profile-info-grid">
+          <div><span>Phone</span><b>${safe(u.phone||'-')}</b></div><div><span>Alternative Phone</span><b>${safe(u.altPhone||u.alternativePhone||'-')}</b></div>
+          <div><span>Email</span><b>${safe(u.email||'-')}</b></div><div><span>Gender</span><b>${safe(u.gender||'-')}</b></div>
+          <div class="wide"><span>Address</span><b>${safe(u.address||'-')}</b></div>
+        </div></div>
+        <div class="profile-section"><h4>Emergency, Qualifications & Security</h4><div class="profile-info-grid">
+          <div><span>Emergency Contact</span><b>${safe(u.emergencyContact||u.emergencyName||'-')}</b></div><div><span>Emergency Phone</span><b>${safe(u.emergencyPhone||'-')}</b></div>
+          <div><span>Guarantor / Reference</span><b>${safe(u.guarantor||u.reference||'-')}</b></div><div><span>Education</span><b>${safe(u.education||'-')}</b></div>
+          <div class="wide"><span>Skills</span><b>${safe(Array.isArray(u.skills)?u.skills.join(', '):(u.skills||'-'))}</b></div>
+          <div><span>Current Session</span><b>${u.status==='active'?'Active':'Not Active'}</b></div><div><span>Security Events</span><b>${audit.length}</b></div>
+        </div></div>
+      </section>
+    </div>
+    <div class="modal-actions profile-modal-actions">
+      <button class="btn green" id="staffProfilePrint">Print Profile</button>
+      <button class="btn secondary" onclick="openUserEditor('${u.id}')">Edit Profile</button>
+      <button class="btn gray" id="staffProfileCancel">Close</button>
+    </div>
+  </div>`;
+  o.classList.add('show');
+  const close=()=>o.classList.remove('show');
+  staffProfileClose.onclick=close;staffProfileCancel.onclick=close;
+  staffProfilePrint.onclick=()=>window.print();
+}
+
+function idConfig(){return load('staffIdConfig',{front:{logo:true,business:true,photo:true,name:true,employeeId:true,position:true,department:true,role:true,branch:true,status:true,issue:true,expiry:false,qr:true,signature:true},back:{address:true,phone:true,email:true,staffPhone:true,emergency:true,employment:true,serial:true,verify:true,lost:true,terms:true,signature:true,qr:true},accent:'#0f766e',orientation:'landscape'});}
+function openIdCardDesigner(){const c=idConfig();const fields=(side,obj)=>Object.keys(obj).map(k=>`<label class="id-toggle"><input type="checkbox" data-side="${side}" data-key="${k}" ${obj[k]?'checked':''}> <span>${k.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase())}</span></label>`).join('');adminModal('Staff ID Card Designer',`<div class="id-designer"><div><h4>Front Side Fields</h4><div class="id-toggle-grid">${fields('front',c.front)}</div></div><div><h4>Back Side Fields</h4><div class="id-toggle-grid">${fields('back',c.back)}</div></div><div class="form-grid"><label>Accent Color<input id="idAccent" type="color" value="${safe(c.accent||'#0f766e')}"></label><label>Orientation<select id="idOrientation"><option ${c.orientation==='landscape'?'selected':''}>landscape</option><option ${c.orientation==='portrait'?'selected':''}>portrait</option></select></label></div><p class="muted2">These choices apply to all staff/user ID cards. Business identity is taken automatically from Business Controls.</p></div>`,'Save ID Design',o=>{const n=idConfig();o.querySelectorAll('[data-side]').forEach(x=>n[x.dataset.side][x.dataset.key]=x.checked);n.accent=idAccent.value;n.orientation=idOrientation.value;save('staffIdConfig',n);log('Staff ID design updated','Admin','ID Card Designer');o.classList.remove('show');showAlert('success','ID Design Saved','The ID card configuration now applies to all staff and users.');});}
+function businessIdentity(){const c=load('adminConfig',{}),b=c.business||load('businessSettings',{});return {name:b.name||b.businessName||'BASOTECH ICT SOLUTIONS',short:b.shortName||'BASOTECH',logo:b.logo||'',address:b.address||'Opposite First Gate, Gombe State University',phone:b.phone||'',email:b.email||''};}
+function staffIdHtml(u,printMode=false){const c=idConfig(),b=businessIdentity(),emp=u.employeeId||u.staffId||('EMP-'+String(u.id||'').slice(-6).toUpperCase()),photo=u.photo||u.profilePhoto||'',initials=String(u.name||'U').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(),f=c.front,k=c.back;return `<div class="id-card-stage ${printMode?'print-id-stage':''}" style="--id-accent:${safe(c.accent||'#0f766e')}"><div class="staff-id-card" tabindex="0" onclick="this.classList.toggle('flipped')"><div class="id-face id-front"><div class="id-brand">${f.logo&&b.logo?`<img src="${safe(b.logo)}">`:''}${f.business?`<div><b>${safe(b.name)}</b><small>STAFF IDENTIFICATION CARD</small></div>`:''}</div><div class="id-body">${f.photo?`<div class="id-photo">${photo?`<img src="${safe(photo)}">`:`<span>${safe(initials)}</span>`}</div>`:''}<div class="id-details">${f.name?`<h3>${safe(u.name||'-')}</h3>`:''}${f.employeeId?`<p><b>ID:</b> ${safe(emp)}</p>`:''}${f.position?`<p>${safe(u.position||'Staff')}</p>`:''}${f.department?`<p>${safe(u.department||'General')}</p>`:''}${f.role?`<span class="id-pill">${safe(u.role||'staff')}</span>`:''}${f.status?`<span class="id-pill">${safe(u.status||'active')}</span>`:''}</div></div><div class="id-foot">${f.branch?`<span>${safe(u.branch||'Main Branch')}</span>`:''}${f.issue?`<span>Issued: ${safe(u.issueDate||new Date().toLocaleDateString())}</span>`:''}${f.expiry?`<span>Expires: ${safe(u.expiryDate||'-')}</span>`:''}</div></div><div class="id-face id-back"><h3>${safe(b.name)}</h3>${k.address?`<p><b>Address:</b> ${safe(b.address||'-')}</p>`:''}${k.phone?`<p><b>Business Phone:</b> ${safe(b.phone||'-')}</p>`:''}${k.email?`<p><b>Email:</b> ${safe(b.email||'-')}</p>`:''}${k.staffPhone?`<p><b>Staff Phone:</b> ${safe(u.phone||'-')}</p>`:''}${k.emergency?`<p><b>Emergency:</b> ${safe(u.emergencyPhone||u.emergencyContact||'-')}</p>`:''}${k.employment?`<p><b>Employed:</b> ${safe(u.employmentDate||u.createdAt||'-')}</p>`:''}${k.serial?`<p><b>Card Serial:</b> ${safe(emp)}-${String(u.id||'').slice(-4).toUpperCase()}</p>`:''}${k.verify?'<p class="id-note">Verify this card with the issuing business.</p>':''}${k.lost?'<p class="id-note">If found, please return this card to the business address above.</p>':''}${k.terms?'<p class="id-note">This card remains the property of the issuing business.</p>':''}<div class="id-back-mark">${k.qr?'▦':''}</div></div></div><small class="flip-hint">Click the card to flip front / back</small></div>`;}
+function viewStaffId(id){const u=load('users').find(x=>x.id===id);if(!u)return;adminModal('Digital Staff ID Card',`${staffIdHtml(u)}<div class="id-card-actions"><button class="btn green" onclick="downloadStaffIdPdf('${u.id}')">Download PDF</button><button class="btn secondary" onclick="openIdCardDesigner()">Customize ID</button></div>`,'Close',o=>o.classList.remove('show'));}
+function downloadStaffIdPdf(id){const u=load('users').find(x=>x.id===id);if(!u)return;const b=businessIdentity(),w=window.open('','_blank','width=900,height=700');w.document.write(`<!doctype html><html><head><title>${safe((u.employeeId||u.name)+' ID Card')}</title><style>${document.querySelector('style')?document.querySelector('style').innerHTML:''} body{font-family:Arial,sans-serif;padding:24px}.flip-hint,.id-card-actions{display:none}.staff-id-card{transform:none!important;margin:20px auto}.id-face{position:relative!important;transform:none!important;page-break-after:always;margin:0 auto 20px}.id-back{transform:none!important}@page{size:A4;margin:12mm}
+.staff-table-photo,.staff-table-avatar{width:38px;height:38px;border-radius:10px;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;background:#e7f7f3;color:#087f5b;font-weight:800}.id-toggle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 20px}.id-toggle{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid #e5e7eb;border-radius:10px}.id-card-stage{text-align:center;padding:12px}.staff-id-card{width:520px;max-width:100%;height:310px;margin:auto;position:relative;transform-style:preserve-3d;transition:transform .65s;cursor:pointer}.staff-id-card.flipped{transform:rotateY(180deg)}.id-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;overflow:hidden;border:1px solid #d9e2e7;box-shadow:0 18px 45px rgba(15,23,42,.15);background:#fff;text-align:left}.id-back{transform:rotateY(180deg);padding:28px;background:linear-gradient(135deg,#fff,#f1fbf8)}.id-brand{display:flex;align-items:center;gap:12px;background:var(--id-accent);color:#fff;padding:18px 22px}.id-brand img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:10px}.id-brand small{display:block;opacity:.85;margin-top:3px}.id-body{display:flex;gap:22px;padding:22px}.id-photo{width:115px;height:130px;border-radius:14px;overflow:hidden;background:#e8f4f1;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:var(--id-accent)}.id-photo img{width:100%;height:100%;object-fit:cover}.id-details h3{margin:4px 0 10px;font-size:22px}.id-details p{margin:5px 0}.id-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#e8f4f1;margin:6px 5px 0 0}.id-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:8px;padding:10px 20px;background:#f8fafc;font-size:12px}.id-back h3{color:var(--id-accent)}.id-note{font-size:12px;color:#475569}.id-back-mark{position:absolute;right:24px;bottom:20px;font-size:56px;color:var(--id-accent)}.flip-hint{display:block;margin-top:10px;color:#64748b}.id-card-actions{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}@media(max-width:650px){.staff-id-card{height:285px}.id-body{padding:15px;gap:12px}.id-photo{width:90px;height:110px}.id-details h3{font-size:18px}}
+</style></head><body><h2>${safe(b.name)} — Staff ID Card</h2>${staffIdHtml(u,true)}<script>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close();log('Staff ID PDF prepared','Admin',u.name);showAlert('info','PDF Ready','In the print window choose “Save as PDF” to download the ID card as a PDF file.');}
+function resetPasswordPro(id){const users=load('users'),u=users.find(x=>x.id===id);if(!u)return;const p=prompt('Enter temporary password for '+u.username,'ChangeMe@123');if(!p)return;u.password=p;u.mustChangePassword=true;save('users',users);log('Password reset','Admin',u.username);showAlert('success','Password Reset','Temporary password saved.');}
+function toggleUserStatus(id){const users=load('users'),u=users.find(x=>x.id===id);if(!u||u.role==='superadmin')return showAlert('warning','Protected Account','The Super Admin account cannot be disabled.');u.status=u.status==='active'?'disabled':'active';save('users',users);log('Account status changed','Admin',u.username+' → '+u.status);renderAllAdmin();}
+function archiveUser(id){const users=load('users'),u=users.find(x=>x.id===id);if(!u||u.role==='superadmin')return showAlert('warning','Protected Account','The Super Admin account cannot be archived.');confirmBox('Archive User','Archive '+u.name+'?',()=>{u.status='archived';save('users',users);log('User archived','Admin',u.username);renderAllAdmin()});}
+function renderRegistrationsPro(){const q=regSearch.value.toLowerCase(),s=regStatus.value;let rows=load('registrations').filter(r=>(!q||[r.name,r.email,r.phone,r.username].join(' ').toLowerCase().includes(q))&&(!s||r.status===s));const p=pageSlice(rows,'regs',10);registrationTablePro.innerHTML='<tr><th>Applicant</th><th>Contact</th><th>Requested Position</th><th>Education / Skills</th><th>Date</th><th>Status</th><th>Actions</th></tr>'+p.rows.map(r=>`<tr><td><b>${safe(r.name)}</b><br><small>${safe(r.username||'')}</small></td><td>${safe(r.phone||'-')}<br>${safe(r.email||'')}</td><td>${safe(r.position||r.requestedRole||'Staff')}</td><td>${safe(r.education||'-')}<br><small>${safe(r.skills||'')}</small></td><td>${safe(r.date||r.createdAt||'-')}</td><td>${statusTag(r.status)}</td><td><div class="action-menu"><button onclick="viewRegistration('${r.id}')">View</button><button onclick="processRegistration('${r.id}','approved')">Approve</button><button onclick="processRegistration('${r.id}','rejected')">Reject</button><button onclick="processRegistration('${r.id}','correction')">Correction</button><button onclick="processRegistration('${r.id}','hold')">Hold</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No applications found.</td></tr>';pager(regPagination,'regs',rows.length,p.pages,10,'applications',renderRegistrationsPro);}
+function viewRegistration(id){const r=load('registrations').find(x=>x.id===id);if(!r)return;adminModal('Registration Application',`<div class="form-grid"><div><b>Name</b><p>${safe(r.name)}</p></div><div><b>Phone</b><p>${safe(r.phone||'-')}</p></div><div><b>Email</b><p>${safe(r.email||'-')}</p></div><div><b>Requested Role</b><p>${safe(r.requestedRole||'staff')}</p></div><div class="full"><b>Address</b><p>${safe(r.address||'-')}</p></div><div class="full"><b>Education / Skills / Experience</b><p>${safe(r.education||'-')}<br>${safe(r.skills||'-')}<br>${safe(r.experience||'-')}</p></div><div class="full"><b>Emergency / Guarantor</b><p>${safe(r.emergency||'-')}<br>${safe(r.guarantor||'-')}</p></div></div>`,'Close',o=>o.classList.remove('show'));}
+function processRegistration(id,status){const regs=load('registrations'),r=regs.find(x=>x.id===id);if(!r)return;const reason=status==='approved'?'':prompt('Add a review note or reason:','')||'';if(status==='approved'){const users=load('users');if(!users.some(x=>x.username===r.username))users.push({id:gid(),name:r.name,username:r.username,password:r.password||'ChangeMe@123',role:'staff',status:'active',phone:r.phone,email:r.email,address:r.address,department:r.department||'General',position:r.position||'Staff',mustChangePassword:true,createdAt:new Date().toISOString()});save('users',users)}r.status=status;r.reviewNote=reason;r.reviewedBy=current().name;r.reviewedAt=new Date().toLocaleString();save('registrations',regs);log('Registration '+status,'Admin',r.name);renderAllAdmin();}
+function approveAllPending(){load('registrations').filter(x=>x.status==='pending').forEach(x=>processRegistration(x.id,'approved'));}
+function pendingRequests(){
+ const requests=[];
+ load('records',[]).forEach(r=>{
+  if(r.editRequested)requests.push({id:'edit-'+r.id,type:'Record Edit',title:r.receipt||r.id,by:r.editRequestedBy||'-',reason:r.editReason||'',status:'pending',ref:r.id});
+  if(r.deleteRequested&&!r.deleted)requests.push({id:'delete-'+r.id,type:'Record Delete',title:r.receipt||r.id,by:r.deleteRequestedBy||'-',reason:r.deleteReason||'',status:'pending',ref:r.id});
+ });
+ load('expenses',[]).filter(e=>!e.deleted&&String(e.status||'').toLowerCase()==='delete requested').forEach(e=>requests.push({id:'expdel-'+e.id,type:'Expense Delete',title:e.receipt||e.category||e.id,by:e.deleteRequestedBy||e.paidBy||e.staff||'-',reason:e.deleteReason||e.desc||'Expense deletion requested',status:'pending',ref:e.id}));
+ load('approvals',[]).filter(a=>String(a.type||'').toLowerCase()==='customer delete'&&String(a.status||'').toLowerCase()==='pending').forEach(a=>requests.push({id:'custdel-'+a.id,type:'Customer Delete',title:a.title||a.item||'Customer',by:a.requestedBy||'-',reason:a.reason||'',status:'pending',ref:a.customerId||''}));
+ load('notifications').filter(n=>/password reset/i.test(n.title||'')).forEach(n=>requests.push({id:'pass-'+n.id,type:'Password Reset',title:n.title,by:(n.msg||'').split(' requested')[0],reason:n.msg,status:n.read?'approved':'pending',ref:n.id}));
+ load('registrations').filter(r=>String(r.status||'').toLowerCase()==='pending').forEach(r=>requests.push({id:'reg-'+r.id,type:'Registration',title:r.name,by:r.name,reason:'New staff application',status:'pending',ref:r.id}));
+ return requests;
+}
+function renderApprovalRequests(){const type=document.getElementById('approvalType')?.value||'',status=document.getElementById('approvalStatus')?.value??'pending',target=document.getElementById('approvalRequestList');if(!target)return;const rows=pendingRequests().filter(r=>(!type||r.type===type)&&(!status||r.status===status));target.innerHTML=rows.map(r=>`<div class="request-card"><div class="request-main"><div class="request-info"><b>${safe(r.type)} — ${safe(r.title)}</b><div class="meta"><span>Submitted by ${safe(r.by)}</span><span>${statusTag(r.status)}</span></div><p>${safe(r.reason||'No reason supplied.')}</p></div><div class="request-actions"><button class="btn green small" type="button" onclick="approveRequest('${r.id}')">Approve</button><button class="btn red small" type="button" onclick="rejectRequest('${r.id}')">Reject</button><button class="btn secondary small" type="button" onclick="correctRequest('${r.id}')">Request Correction</button></div></div></div>`).join('')||'<div class="empty">No matching approval request.</div>';}
+function approveRequest(id){
+ if(id.startsWith('edit-')){approveEditRecord(id.slice(5));}
+ else if(id.startsWith('delete-')){
+  const records=load('records',[]),r=records.find(x=>x.id===id.slice(7));
+  if(r){finalizeRecordDeletion(r,records);log('Record deletion approved','Records',r.receipt||r.id);}
+ }else if(id.startsWith('expdel-')){
+  const expenses=load('expenses',[]),e=expenses.find(x=>x.id===id.slice(7));
+  if(e&&!e.deleted){e.deleted=true;e.status='Deleted';e.deletedAt=new Date().toISOString();e.deletedApprovedBy=current()?.name||'Admin';save('expenses',expenses);log('Expense deletion approved','Expenses',e.category||e.id);notify('Expense Delete Approved',`Expense ${e.category||e.id} was deleted by Admin.`,'success','all');}
+ }else if(id.startsWith('custdel-')){
+  const approvals=load('approvals',[]),a=approvals.find(x=>x.id===id.slice(7));
+  if(a&&a.status==='Pending'){
+   const customers=load('customers',[]),c=customers.find(x=>x.id===a.customerId);
+   if(c){save('customers',customers.filter(x=>x.id!==a.customerId));a.status='Approved';a.approvedBy=current()?.name||'Admin';a.approvedAt=new Date().toISOString();save('approvals',approvals);log('Customer deletion approved','Customers',c.name);notify('Customer Delete Approved',`Customer profile ${c.name} was deleted by Admin.`,'success','all');}
+   else{a.status='Rejected';a.reason='Customer record no longer exists.';save('approvals',approvals);}
+  }
+ }else if(id.startsWith('reg-'))processRegistration(id.slice(4),'approved');
+ else if(id.startsWith('pass-')){const all=load('notifications'),n=all.find(x=>x.id===id.slice(5));if(n)n.read=true;save('notifications',all);}
+ log('Approval granted','Admin',id);renderAllAdmin();
+}
+function rejectRequest(id){
+ if(id.startsWith('edit-'))rejectEditRecord(id.slice(5));
+ else if(id.startsWith('delete-')){
+  const records=load('records',[]),r=records.find(x=>x.id===id.slice(7));
+  if(r){r.deleteRequested=false;r.deleteStatus='Rejected';r.deleteRejectedBy=current()?.name||'Admin';r.deleteRejectedAt=new Date().toISOString();save('records',records);notify('Record Delete Request Rejected',`Deletion request for ${r.receipt} was rejected.`,'warning','all');}
+ }else if(id.startsWith('expdel-')){
+  const expenses=load('expenses',[]),e=expenses.find(x=>x.id===id.slice(7));if(e&&!e.deleted){e.status='Saved';e.deleteRejectedAt=new Date().toISOString();e.deleteRejectedBy=current()?.name||'Admin';save('expenses',expenses);notify('Expense Delete Request Rejected',`Deletion request for ${e.category||e.id} was rejected.`,'warning','all');}
+ }else if(id.startsWith('custdel-')){
+  const approvals=load('approvals',[]),a=approvals.find(x=>x.id===id.slice(7));
+  if(a){a.status='Rejected';a.rejectedBy=current()?.name||'Admin';a.rejectedAt=new Date().toISOString();save('approvals',approvals);notify('Customer Delete Request Rejected',`Deletion request for ${a.title||a.item} was rejected.`,'warning','all');}
+ }else if(id.startsWith('reg-'))processRegistration(id.slice(4),'rejected');
+ log('Approval rejected','Admin',id);renderAllAdmin();
+}
+function correctRequest(id){const note=prompt('Correction required:','');if(note!==null){log('Correction requested','Admin',id+' — '+note);showAlert('success','Correction Requested','The request has been returned for correction.')}}
+function defaultPermissionConfig(){const p={};defaultRoles.forEach(r=>{p[r]={};modules.forEach(m=>p[r][m]=actions.filter(a=>r==='superadmin'||(r==='admin'&&a!=='view_sensitive')||(r==='staff'&&a==='view')))});return p;}
+function permissionsData(){const c=load('adminConfig',{});return c.permissionMatrix||defaultPermissionConfig();}
+function renderRolesPro(){const roles=roleList();roleCardsPro.innerHTML=roles.map(r=>`<div class="security-tile"><b>${safe(r)}</b><p class="muted2">${r==='superadmin'?'Protected full control':'Configurable access role'}</p>${r!=='superadmin'?`<button onclick="copyRole('${r}')">Copy</button>`:''}</div>`).join('');permissionRolePro.innerHTML=roles.map(r=>`<option>${safe(r)}</option>`).join('');renderPermissionBuilder();}
+function renderPermissionBuilder(){const role=permissionRolePro.value||'superadmin',data=permissionsData();permissionBuilder.innerHTML=modules.map(m=>`<div class="security-tile"><b>${safe(m.replace('-',' '))}</b>${actions.map(a=>`<label><input type="checkbox" data-module="${m}" value="${a}" ${(data[role]?.[m]||[]).includes(a)?'checked':''} ${role==='superadmin'?'disabled':''}> ${a.replace('_',' ')}</label>`).join('')}</div>`).join('');}
+function savePermissionsPro(){const role=permissionRolePro.value;if(role==='superadmin')return showAlert('warning','Protected Role','Super Admin permissions cannot be reduced.');const c=load('adminConfig',{}),data=permissionsData();data[role]={};modules.forEach(m=>data[role][m]=[...permissionBuilder.querySelectorAll(`[data-module="${m}"]:checked`)].map(x=>x.value));c.permissionMatrix=data;save('adminConfig',c);log('Permissions updated','Admin',role);showAlert('success','Saved','Role permissions updated.');}
+function createRolePro(){const name=(prompt('New role name:','')||'').trim().toLowerCase().replace(/\s+/g,'_');if(!name)return;const c=load('adminConfig',{});c.roles=c.roles||[...defaultRoles];if(c.roles.includes(name))return showAlert('warning','Role Exists','Choose a different name.');c.roles.push(name);const data=permissionsData();data[name]={};modules.forEach(m=>data[name][m]=['view']);c.permissionMatrix=data;save('adminConfig',c);log('Role created','Admin',name);renderRolesPro();}
+function copyRole(role){const name=(prompt('Name for copied role:',role+'_copy')||'').trim().toLowerCase().replace(/\s+/g,'_');if(!name)return;const c=load('adminConfig',{}),data=permissionsData();c.roles=c.roles||[...defaultRoles];if(c.roles.includes(name))return;c.roles.push(name);data[name]=JSON.parse(JSON.stringify(data[role]||{}));c.permissionMatrix=data;save('adminConfig',c);renderRolesPro();}
+function renderSecurityPro(){const users=load('users'),audit=load('audit'),failed=audit.filter(x=>/failed login/i.test(x.action));securitySummary.innerHTML=[['Active Accounts',users.filter(x=>x.status==='active').length],['Locked / Disabled',users.filter(x=>['disabled','suspended'].includes(x.status)).length],['Failed Logins',failed.length],['Current User',current()?.name||'None']].map(x=>`<div class="security-tile"><small>${x[0]}</small><b style="display:block;font-size:1.4rem">${safe(x[1])}</b></div>`).join('');const events=audit.filter(x=>/login|password|session|security|role|permission|access/i.test(x.action+' '+x.module)).slice(0,100);securityEventsPro.innerHTML='<tr><th>Date</th><th>User</th><th>Action</th><th>Module</th><th>Status</th><th>Details</th></tr>'+events.map(x=>`<tr><td>${safe(x.time)}</td><td>${safe(x.user)}</td><td>${safe(x.action)}</td><td>${safe(x.module)}</td><td>${statusTag(x.status==='Failed'?'disabled':'active')}</td><td>${safe(x.details||'-')}</td></tr>`).join('');const c=load('adminConfig',{}),s=c.security||{};secPasswordLength.value=s.passwordLength||8;secLoginLimit.value=s.loginLimit||5;secTimeout.value=s.timeout||30;secExpiry.value=s.expiry||90;secComplexity.checked=s.complexity!==false;secDeleteReason.checked=s.deleteReason!==false;}
+function saveSecurityPolicy(){const c=load('adminConfig',{});c.security={passwordLength:+secPasswordLength.value,loginLimit:+secLoginLimit.value,timeout:+secTimeout.value,expiry:+secExpiry.value,complexity:secComplexity.checked,deleteReason:secDeleteReason.checked};save('adminConfig',c);log('Security policy updated','Admin');showAlert('success','Security Saved','Security policy has been updated.');}
+function endAllOtherSessions(){log('All other sessions ended','Security');showAlert('success','Sessions Ended','Other active sessions were terminated in this offline profile.');}
+function resetAllFailedAttempts(){const c=load('adminConfig',{});c.failedAttempts={};save('adminConfig',c);log('Failed attempts reset','Security');showAlert('success','Reset Complete','Failed login counters were cleared.');}
+function exportSecurityReport(){exportCSV('security-report',load('audit').filter(x=>/login|password|session|security/i.test(x.action+' '+x.module)));}
+function loadBusinessPro(){const s=load('settings',{}),b=s.business||{},c=load('adminConfig',{});bName.value=b.name||'BASOTECH ICT SOLUTIONS';bShort.value=b.shortName||'BASOTECH';bType.value=b.type||'ICT Services';bOwner.value=b.owner||'';bPhone.value=b.phone||'07088914893';bWhatsapp.value=b.whatsapp||b.phone||'';bEmail.value=b.email||'basotechictsolutions@gmail.com';bWebsite.value=b.website||'';bCac.value=b.cac||'';bTax.value=b.taxId||'';bCurrency.value=b.currency||'NGN';bBranch.value=b.branch||'Main Branch';bOpen.value=b.openingTime||'08:00';bClose.value=b.closingTime||'18:00';bAddress.value=b.address||'Opposite First Gate, Gombe State University, Gombe State';bSlogan.value=b.slogan||'';cfgRegistration.checked=c.registrationOpen!==false;cfgExpenseApproval.checked=c.expenseApproval!==false;cfgInventoryAuto.checked=!!c.inventoryAuto;cfgExpenseLimit.value=c.expenseLimit||100000;cfgCashDifference.value=c.cashDifference||5000;updateBusinessDayUi();}
+function saveBusinessPro(){const s=load('settings',{});s.business={name:bName.value,shortName:bShort.value,type:bType.value,owner:bOwner.value,phone:bPhone.value,whatsapp:bWhatsapp.value,email:bEmail.value,website:bWebsite.value,cac:bCac.value,taxId:bTax.value,currency:bCurrency.value,branch:bBranch.value,openingTime:bOpen.value,closingTime:bClose.value,address:bAddress.value,slogan:bSlogan.value};save('settings',s);applyBusinessIdentity();log('Business identity updated','Admin',bName.value);showAlert('success','Business Saved','Business identity has been saved and is available to connected modules.');renderReceiptPreview();}
+function saveBusinessRules(){const c=load('adminConfig',{});c.registrationOpen=cfgRegistration.checked;c.expenseApproval=cfgExpenseApproval.checked;c.inventoryAuto=cfgInventoryAuto.checked;c.expenseLimit=+cfgExpenseLimit.value;c.cashDifference=+cfgCashDifference.value;save('adminConfig',c);log('Business controls updated','Admin');showAlert('success','Controls Saved','Business rules were saved.');}
+function updateBusinessDayUi(){const c=load('adminConfig',{}),open=c.businessDayOpen!==false;businessDayText.textContent=open?'Transactions are currently allowed.':'Transactions are currently locked.';businessDayBtn.textContent=open?'Close Business Day':'Open Business Day';businessDayBtn.className='btn '+(open?'red':'green');}
+function toggleBusinessDayAdmin(){const c=load('adminConfig',{}),open=c.businessDayOpen!==false;confirmBox(open?'Close Business Day':'Open Business Day',(open?'Close':'Open')+' business operations now?',()=>{const now=new Date().toLocaleString(),actor=current()?.name||'Admin';c.businessDayOpen=!open;c.businessDayChangedBy=actor;c.businessDayChangedAt=now;save('adminConfig',c);save('businessDay',{status:open?'closed':'open',changedBy:actor,changedAt:now});const notes=load('notifications');notes.unshift({id:gid(),title:open?'Business Day Closed':'Business Day Opened',msg:`${actor} ${open?'closed':'opened'} business operations.`,time:now,read:false,priority:'high',category:'Business'});save('notifications',notes);log(open?'Business day closed':'Business day opened','Admin',`${open?'Closed':'Opened'} by ${actor}`);updateBusinessDayUi();renderKpis();renderOverview();});}
+const receiptOptionNames=['autoPrint','printConfirmation','showLogo','showCustomerName','showCustomerPhone','showStaff','showPaymentMethod','showAmountPaid','showBalance','showQuantity','showStandardPrice','showActualAmount','showDifference','showProfitAdmin','showSignature','showStamp','showQr','reprintLabel'];
+function loadReceiptControl(){const c=load('adminConfig',{}),r=c.receipt||{};rTitle.value=r.title||'OFFICIAL RECEIPT';rPrefix.value=r.prefix||'BOS';rPaper.value=r.paper||'80mm';rOrientation.value=r.orientation||'Portrait';rCopies.value=r.copies||1;rStart.value=r.start||1;rThanks.value=r.thanks||'Thank you for your patronage.';rFooter.value=r.footer||'Generated by BASOTECH BOS';receiptOptions.innerHTML=receiptOptionNames.map(n=>`<label><input type="checkbox" id="ro_${n}" ${r[n]!==false?'checked':''}> ${n.replace(/([A-Z])/g,' $1')}</label>`).join('');renderReceiptPreview();}
+function saveReceiptControl(){const c=load('adminConfig',{}),r={title:rTitle.value,prefix:rPrefix.value,paper:rPaper.value,orientation:rOrientation.value,copies:+rCopies.value,start:+rStart.value,thanks:rThanks.value,footer:rFooter.value};receiptOptionNames.forEach(n=>r[n]=document.getElementById('ro_'+n).checked);c.receipt=r;save('adminConfig',c);log('Receipt settings updated','Admin');renderReceiptPreview();showAlert('success','Receipt Saved','Receipt behaviour and layout settings were saved.');}
+function renderReceiptPreview(){if(!window.receiptPreview)return;const b=(load('settings',{}).business||{}),c=load('adminConfig',{}),r=c.receipt||{};receiptPreview.innerHTML=`<h3>${safe(b.name||'BASOTECH ICT SOLUTIONS')}</h3><p style="text-align:center">${safe(b.address||'Business Address')}<br>${safe(b.phone||'')}</p><hr><h4 style="text-align:center">${safe(r.title||rTitle?.value||'OFFICIAL RECEIPT')}</h4><div class="line"><span>Receipt</span><b>${safe((r.prefix||'BOS')+'-000125')}</b></div><div class="line"><span>Customer</span><b>Sample Customer</b></div><div class="line"><span>Printing × 1</span><b>₦70</b></div><div class="line"><span>Amount Paid</span><b>₦70</b></div><p style="text-align:center">${safe(r.thanks||'Thank you')}</p><small>${safe(r.footer||'Generated by BOS')}</small>`;}
+function testPrintReceipt(){const w=window.open('','_blank','width=420,height=700');w.document.write(`<html><head><title>Receipt Test</title></head><body>${receiptPreview.outerHTML}</body></html>`);w.document.close();w.print();}
+function servicesData(){return load('services');}
+function renderServicesAdmin(){const q=serviceSearchAdmin.value.toLowerCase(),sf=serviceStatusAdmin.value;let rows=servicesData().filter(s=>(!q||[s.name,s.category,s.code].join(' ').toLowerCase().includes(q))&&(!sf||(s.status||'active')===sf));const size=+servicePageSize.value||10,p=pageSlice(rows,'services',size);servicesAdminTable.innerHTML='<tr><th>Code</th><th>Service</th><th>Category</th><th>Selling Price</th><th>Backend Cost</th><th>Profit</th><th>Min Price</th><th>Status</th><th>Actions</th></tr>'+p.rows.map(s=>{const price=Number(s.price||s.sellingPrice||0),cost=Number(s.expense||s.cost||0),profit=price-cost;return `<tr><td>${safe(s.code||s.id)}</td><td><b>${safe(s.name)}</b></td><td>${safe(s.category||'Other')}</td><td>₦${price.toLocaleString()}</td><td>₦${cost.toLocaleString()}</td><td>${profit<0?'<span class="badge-dot red">Loss</span>':'₦'+profit.toLocaleString()}</td><td>₦${Number(s.minimumPrice||cost).toLocaleString()}</td><td>${statusTag(s.status||'active')}</td><td><div class="action-menu"><button onclick="openServiceEditor('${s.id}')">Edit</button><button onclick="toggleServiceAdmin('${s.id}')">Enable/Disable</button><button onclick="archiveServiceAdmin('${s.id}')">Archive</button><button onclick="serviceHistory('${s.id}')">History</button></div></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No services found.</td></tr>';pager(servicesPagination,'services',rows.length,p.pages,size,'services',renderServicesAdmin);}
+function openServiceEditor(id=''){const all=servicesData(),s=all.find(x=>x.id===id)||{id:'',name:'',code:'',category:'Other',price:0,expense:0,minimumPrice:0,status:'active',processingTime:'',instructions:'',linkedInventory:[]};adminModal(s.id?'Edit Service':'Add Service',`<div class="form-grid"><label>Service name<input id="esName" value="${safe(s.name)}"></label><label>Code<input id="esCode" value="${safe(s.code||'')}"></label><label>Category<input id="esCategory" value="${safe(s.category||'Other')}"></label><label>Status<select id="esStatus">${['active','disabled','archived'].map(v=>`<option ${s.status===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Selling price<input id="esPrice" type="number" value="${Number(s.price||s.sellingPrice||0)}"></label><label>Backend cost<input id="esCost" type="number" value="${Number(s.expense||s.cost||0)}"></label><label>Minimum selling price<input id="esMin" type="number" value="${Number(s.minimumPrice||0)}"></label><label>Processing time<input id="esTime" value="${safe(s.processingTime||'')}"></label><label class="full">Staff instructions<textarea id="esInstructions">${safe(s.instructions||'')}</textarea></label><label class="full">Linked inventory item IDs (comma separated)<input id="esInventory" value="${safe((s.linkedInventory||[]).join(','))}"></label></div>`,s.id?'Save Service':'Add Service',o=>{const price=+esPrice.value,cost=+esCost.value,min=+esMin.value;if(!esName.value.trim())return showAlert('error','Missing Name','Enter a service name.');if(cost>price&&!confirm('Backend cost is higher than selling price. Continue?'))return;const before=s.id?{price:Number(s.price||0),cost:Number(s.expense||0)}:null;const data={...s,id:s.id||gid(),name:esName.value.trim(),code:esCode.value||('SRV-'+gid().slice(0,4)),category:esCategory.value,status:esStatus.value,price,expense:cost,minimumPrice:min,processingTime:esTime.value,instructions:esInstructions.value,linkedInventory:esInventory.value.split(',').map(x=>x.trim()).filter(Boolean),updatedAt:new Date().toISOString()};if(s.id)all[all.findIndex(x=>x.id===s.id)]=data;else all.push(data);save('services',all);const hist=load('serviceHistory');hist.unshift({id:gid(),serviceId:data.id,name:data.name,oldPrice:before?.price??null,newPrice:price,oldCost:before?.cost??null,newCost:cost,user:current().name,time:new Date().toLocaleString(),reason:'Admin service update'});save('serviceHistory',hist);log(s.id?'Service updated':'Service created','Admin',data.name);o.classList.remove('show');renderServicesAdmin();showAlert('success','Service Saved','Service and backend cost were saved.');});}
+function toggleServiceAdmin(id){const all=servicesData(),s=all.find(x=>x.id===id);if(!s)return;s.status=s.status==='active'?'disabled':'active';save('services',all);log('Service status changed','Admin',s.name+' → '+s.status);renderServicesAdmin();}
+function archiveServiceAdmin(id){const all=servicesData(),s=all.find(x=>x.id===id);if(!s)return;confirmBox('Archive Service','Archive '+s.name+'? Existing records will remain unchanged.',()=>{s.status='archived';save('services',all);log('Service archived','Admin',s.name);renderServicesAdmin()});}
+function serviceHistory(id){const s=servicesData().find(x=>x.id===id),rows=load('serviceHistory').filter(x=>x.serviceId===id);adminModal('Service History — '+safe(s?.name||''),`<div class="scroll-box"><table><tr><th>Date</th><th>Old Price</th><th>New Price</th><th>Old Cost</th><th>New Cost</th><th>Changed By</th></tr>${rows.map(x=>`<tr><td>${safe(x.time)}</td><td>${x.oldPrice??'-'}</td><td>${x.newPrice}</td><td>${x.oldCost??'-'}</td><td>${x.newCost}</td><td>${safe(x.user)}</td></tr>`).join('')||'<tr><td colspan="6">No history.</td></tr>'}</table></div>`,'Close',o=>o.classList.remove('show'));}
+function exportUsersAdmin(){exportCSV('users-export',load('users').map(({password,...u})=>u));}
+function printAdminView(){window.print();log('Admin view printed','Admin',state.view);}
+function renderAllAdmin(){const roles=roleList();userRolePro.innerHTML='<option value="">All roles</option>'+roles.map(r=>`<option>${safe(r)}</option>`).join('');renderKpis();renderOverview();renderUsersPro();renderRegistrationsPro();renderApprovalRequests();renderRolesPro();renderSecurityPro();loadBusinessPro();loadReceiptControl();renderServicesAdmin();}
+renderAllAdmin();
+startOverviewLiveBehavior();
+</script>
+</body>
+</html>

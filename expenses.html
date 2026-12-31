@@ -1,0 +1,214 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Expenses | BASOTECH BOS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+<link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body class='expenses-page'>
+<script src="assets/js/app.js"></script>
+<script>enforce();layout('expenses')</script>
+<div class="print-header"><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class="page-head-pro">
+  <div>
+    <span class="badge">💰 Expense Control Center</span>
+    <h1>Expenses</h1>
+    <p class="muted">Track daily business spending, monitor budgets, print reports, and update net profit automatically.</p>
+  </div>
+  <div class="head-meta">
+    <div><small>Current User</small><b id="expUser">-</b></div>
+    <div><small>Today</small><b id="expToday">-</b></div>
+  </div>
+</div>
+
+<div class="grid cards" id="expenseCards"></div>
+
+<div class="section expense-pro-section">
+  <div class="card form-card">
+    <div class="section-title-row"><h2>Add Expense</h2><span class="badge">Auto deducts from net profit</span></div>
+    <label>Expense Category</label>
+    <select id="expCat" onchange="toggleOtherExpense(); updateExpensePreview();">
+      <option>Fuel / Generator</option>
+      <option>Electricity</option>
+      <option>Internet/Data</option>
+      <option>Rent</option>
+      <option>Staff Salary</option>
+      <option>Maintenance</option>
+      <option>Printing Materials</option>
+      <option>Toner/Ink</option>
+      <option>A4 Paper</option>
+      <option>Plastic ID Cards</option>
+      <option>Office Supplies</option>
+      <option>Transportation</option>
+      <option>Marketing</option>
+      <option>Taxes/Levies</option>
+      <option>POS Charges</option>
+      <option>Bank Charges</option>
+      <option>Other</option>
+    </select>
+    <div id="otherExpenseWrap" style="display:none">
+      <label>Custom Expense Name</label>
+      <input id="otherExpense" placeholder="Enter expense name" oninput="updateExpensePreview()">
+    </div>
+
+    <label>Amount</label>
+    <input id="expAmount" type="number" placeholder="0" oninput="updateExpensePreview()">
+
+    <label>Payment Method</label>
+    <select id="expMethod" onchange="updateExpensePreview()">
+      <option>Cash</option>
+      <option>Transfer</option>
+      <option>POS</option>
+      <option>Bank Transfer</option>
+      <option>Other</option>
+    </select>
+
+    <label>Paid By</label>
+    <input id="expPaidBy" placeholder="Staff/Admin name" oninput="updateExpensePreview()">
+
+    <label>Supplier / Vendor</label>
+    <input id="expVendor" placeholder="Optional supplier or vendor">
+
+    <label>Receipt Number</label>
+    <input id="expReceipt" placeholder="Optional receipt number">
+
+    <label>Description</label>
+    <textarea id="expDesc" placeholder="Short description of the expense" oninput="updateExpensePreview()"></textarea>
+
+    <div class="actions-row">
+      <button class="btn" onclick="addExpensePro()">💾 Save Expense</button>
+      <button class="btn secondary" onclick="clearExpenseForm()">Clear</button>
+    </div>
+  </div>
+
+  <div class="card summary-card-pro">
+    <h2>Expense Preview</h2>
+    <div class="summary-box">
+      <div><span>Category</span><b id="prevCat">Fuel / Generator</b></div>
+      <div><span>Amount</span><b id="prevAmount">₦0</b></div>
+      <div><span>Payment</span><b id="prevMethod">Cash</b></div>
+      <div><span>Net Profit Impact</span><b class="warn-text" id="prevImpact">- ₦0</b></div>
+    </div>
+    <div class="assistant-box" style="margin-top:14px">
+      <p>💡 Every saved expense automatically updates Dashboard, Reports and Business Command Center totals.</p>
+      <p>🔐 Staff can save expenses, but deletion should go through Admin approval.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section expense-chart-section">
+  <div class="card">
+    <h2>Expense by Category</h2>
+    <div id="expensePie" class="expense-donut"></div>
+    <div id="expenseLegend" class="legend"></div>
+  </div>
+  <div class="card">
+    <h2>Daily Expenses</h2>
+    <div id="expenseBar" class="mini-chart expense-bars"></div>
+  </div>
+  <div class="card">
+    <h2>Budget Monitor</h2>
+    <div id="budgetMonitor" class="budget-list"></div>
+  </div>
+</div>
+
+<div class="card table-wrap vertical-table-scroll expense-history-scroll">
+  <div class="section-title-row">
+    <h2>Expense History</h2>
+    <div class="records-tools no-print">
+      <input id="expSearch" placeholder="Search expenses..." oninput="renderExpenses()" style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)">
+      <select id="expPeriod" onchange="renderExpenses(); renderExpenseCards(); renderExpenseCharts();" style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)">
+        <option value="all">All</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="annual">Annual</option>
+      </select>
+      <button class="btn secondary small" onclick="printExpenseReport()">🖨 Print</button>
+      <button class="btn secondary small" onclick="exportExpensesCSV()">CSV</button>
+    </div>
+  </div>
+  <table id="expTable"></table>
+</div>
+
+<script>
+const expenseBudgets={
+  'Fuel / Generator':60000,'Electricity':25000,'Internet/Data':30000,'Rent':120000,'Staff Salary':300000,'Maintenance':50000,
+  'Printing Materials':80000,'Toner/Ink':90000,'A4 Paper':100000,'Plastic ID Cards':70000,'Office Supplies':30000,
+  'Transportation':50000,'Marketing':40000,'Taxes/Levies':30000,'POS Charges':20000,'Bank Charges':20000,'Other':50000
+};
+function expPeriodFilter(e){
+  if(!e||!e.time)return true;
+  const p=document.getElementById('expPeriod')?.value||'all'; if(p==='all')return true;
+  const d=new Date(e.iso||e.time), now=new Date();
+  if(p==='daily') return d.toDateString()===now.toDateString();
+  if(p==='weekly'){let diff=(now-d)/(1000*60*60*24); return diff>=0 && diff<7;}
+  if(p==='monthly') return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  if(p==='annual') return d.getFullYear()===now.getFullYear();
+  return true;
+}
+function getExpenseName(){return expCat.value==='Other' ? (otherExpense.value.trim()||'Other') : expCat.value;}
+function toggleOtherExpense(){otherExpenseWrap.style.display=expCat.value==='Other'?'block':'none';}
+function updateExpensePreview(){
+  if(!document.getElementById('prevCat'))return;
+  prevCat.textContent=getExpenseName();
+  prevAmount.textContent=money(Number(expAmount.value||0));
+  prevMethod.textContent=expMethod.value;
+  prevImpact.textContent='- '+money(Number(expAmount.value||0));
+}
+function clearExpenseForm(){expAmount.value=''; expDesc.value=''; expVendor.value=''; expReceipt.value=''; otherExpense.value=''; expPaidBy.value=current()?.name||''; expCat.value='Fuel / Generator'; expMethod.value='Cash'; toggleOtherExpense(); updateExpensePreview();}
+function addExpensePro(){
+  const amount=Number(expAmount.value||0); const category=getExpenseName();
+  if(!category||!amount||amount<=0){showAlert('error','Missing Expense','Please enter a valid category and amount.');return;}
+  const e={id:gid(),time:new Date().toLocaleString(),iso:new Date().toISOString(),category,amount,method:expMethod.value,paidBy:expPaidBy.value||current().name,vendor:expVendor.value,receipt:expReceipt.value,desc:expDesc.value,staff:current().name,status:amount>=50000&&!isAdmin()?'Pending Approval':'Saved'};
+  const a=load('expenses'); a.unshift(e); save('expenses',a);
+  log('Expense added','Expenses',category+' '+amount);
+  notify('Expense Added',`${category} expense of ${money(amount)} was recorded.`,'info','admin');
+  showAlert('success','Expense Saved',`${category} expense saved successfully. It has been deducted from net profit.`);
+  clearExpenseForm(); renderAllExpenses();
+}
+function filteredExpenses(){
+  const q=(document.getElementById('expSearch')?.value||'').toLowerCase();
+  return load('expenses').filter(e=>!e.deleted).filter(expPeriodFilter).filter(e=>[e.category,e.desc,e.method,e.staff,e.vendor,e.receipt,e.status].join(' ').toLowerCase().includes(q));
+}
+function renderExpenseCards(){
+  const exps=load('expenses').filter(e=>!e.deleted); const now=new Date();
+  const totalFor=(filter)=>exps.filter(filter).reduce((s,e)=>s+Number(e.amount||0),0);
+  const today=totalFor(e=>new Date(e.iso||e.time).toDateString()===now.toDateString());
+  const week=totalFor(e=>(now-new Date(e.iso||e.time))/(1000*60*60*24)<7);
+  const month=totalFor(e=>{let d=new Date(e.iso||e.time);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+  const year=totalFor(e=>new Date(e.iso||e.time).getFullYear()===now.getFullYear());
+  let catTotals={}; exps.forEach(e=>catTotals[e.category]=(catTotals[e.category]||0)+Number(e.amount||0));
+  let highest=Object.entries(catTotals).sort((a,b)=>b[1]-a[1])[0]||['None',0];
+  const fuel=catTotals['Fuel / Generator']||0; const fuelBudget=expenseBudgets['Fuel / Generator'];
+  expenseCards.innerHTML=[
+    ['📅','Today’s Expenses',money(today)],['📆','This Week',money(week)],['🗓','This Month',money(month)],['📈','This Year',money(year)],['🔥','Highest Category',highest[0]],['🎯','Fuel Budget Used',Math.round((fuel/fuelBudget)*100||0)+'%']
+  ].map(c=>`<div class="card kpi"><div class="kpi-icon">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p></div>`).join('');
+}
+function renderExpenses(){
+  const list=filteredExpenses();
+  expTable.innerHTML='<tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Payment</th><th>Paid By</th><th>Status</th><th>Actions</th></tr>'+list.map(e=>`<tr><td>${e.time}</td><td><b>${e.category}</b><br><small>${e.receipt||''}</small></td><td>${e.desc||'-'}<br><small>${e.vendor||''}</small></td><td>${money(e.amount)}</td><td>${e.method||'-'}</td><td>${e.paidBy||e.staff||'-'}</td><td><span class="badge ${e.status==='Pending Approval'?'orange':'green'}">${e.status||'Saved'}</span></td><td class="no-print"><button class="btn secondary small" onclick="viewExpense('${e.id}')">View</button><button class="btn secondary small" onclick="printSingleExpense('${e.id}')">Print</button><button class="btn secondary small" onclick="editExpense('${e.id}')">Edit</button><button class="btn red small" onclick="requestExpenseDelete('${e.id}')">Delete</button></td></tr>`).join('');
+}
+function renderExpenseCharts(){
+  const exps=filteredExpenses(); let totals={}; exps.forEach(e=>totals[e.category]=(totals[e.category]||0)+Number(e.amount||0));
+  const vals=Object.values(totals); const sum=vals.reduce((a,b)=>a+b,0)||1; const colors=['#155eef','#0f9f6e','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#84cc16']; let start=0;
+  let gradient=Object.entries(totals).map(([k,v],i)=>{let deg=v/sum*360; let s=start; start+=deg; return `${colors[i%colors.length]} ${s}deg ${start}deg`;}).join(',') || '#e5e7eb 0deg 360deg';
+  expensePie.style.background=`conic-gradient(${gradient})`;
+  expenseLegend.innerHTML=Object.entries(totals).slice(0,7).map(([k,v],i)=>`<span><i class="dot" style="background:${colors[i%colors.length]}"></i>${k}: ${money(v)}</span>`).join('') || '<span>No expense data</span>';
+  const byDay={}; exps.forEach(e=>{let d=new Date(e.iso||e.time).toLocaleDateString();byDay[d]=(byDay[d]||0)+Number(e.amount||0)}); const max=Math.max(...Object.values(byDay),1);
+  expenseBar.innerHTML=Object.entries(byDay).slice(0,8).reverse().map(([d,v],i)=>`<b title="${d}: ${money(v)}" style="height:${Math.max(18,v/max*130)}px"></b>`).join('') || '<p class="muted">No daily expense data yet.</p>';
+  budgetMonitor.innerHTML=Object.entries(expenseBudgets).slice(0,8).map(([cat,bud])=>{let used=totals[cat]||0; let pct=Math.min(100,Math.round(used/bud*100)); return `<div class="budget-row"><div><b>${cat}</b><small>${money(used)} / ${money(bud)}</small></div><div class="budget-track"><span style="width:${pct}%"></span></div><strong>${pct}%</strong></div>`}).join('');
+}
+function viewExpense(id){let e=load('expenses').find(x=>x.id===id); if(!e)return; showAlert('info','Expense Details',`${e.category} • ${money(e.amount)} • ${e.method||''}\n${e.desc||''}`);}
+function printSingleExpense(id){let e=load('expenses').find(x=>x.id===id); if(!e)return; const w=window.open('','_blank'); w.document.write(`<html><head><title>Expense Receipt</title><style>body{font-family:Arial;padding:25px}h2{text-align:center}.box{border:1px solid #ddd;padding:18px;border-radius:12px}p{font-size:14px}</style><link rel='stylesheet' href='assets/css/v12.css'></head><body><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p style="text-align:center">Opposite First Gate, Gombe State University<br>Phone: 07088914893</p><div class="box"><h3>Expense Receipt</h3><p><b>Date:</b> ${e.time}</p><p><b>Category:</b> ${e.category}</p><p><b>Amount:</b> ${money(e.amount)}</p><p><b>Payment:</b> ${e.method||''}</p><p><b>Paid By:</b> ${e.paidBy||e.staff}</p><p><b>Description:</b> ${e.desc||''}</p></div><script src='assets/js/v12.js'><\/script></body></html>`); w.document.close(); w.print(); log('Expense printed','Expenses',e.category);}
+function editExpense(id){let e=load('expenses').find(x=>x.id===id); if(!e)return; showAlert('info','Edit Expense','For security, expense editing will keep audit history. Use Delete Request for wrong entries.');}
+function requestExpenseDelete(id){let a=load('expenses'); let e=a.find(x=>x.id===id); if(!e||e.deleted)return; confirmBox('Request Delete','Submit delete request for this expense?',()=>{const reason=(prompt('Reason for deleting this expense:','')||'').trim();if(!reason){showAlert('warning','Reason Required','Enter a reason before submitting the request.');return;}e.status='Delete Requested';e.deleteReason=reason;e.deleteRequestedBy=current()?.name||'Unknown';e.deleteRequestedAt=new Date().toISOString();save('expenses',a);notify('Expense Delete Request',`${e.deleteRequestedBy} requested deletion of ${e.category}: ${reason}`,'approval','admin');log('Expense delete requested','Expenses',e.category);renderAllExpenses();showAlert('success','Request Submitted','The expense deletion request has been sent to Admin for approval.');});}
+function printExpenseReport(){window.print(); log('Expense report printed','Expenses');}
+function exportExpensesCSV(){const rows=[['Date','Category','Description','Amount','Payment','Paid By','Status']].concat(filteredExpenses().map(e=>[e.time,e.category,e.desc||'',e.amount,e.method||'',e.paidBy||e.staff,e.status||'Saved'])); const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'); let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='basotech-expenses.csv'; a.click(); log('Expense CSV exported','Expenses');}
+function renderAllExpenses(){renderExpenseCards(); renderExpenses(); renderExpenseCharts(); updateExpensePreview();}
+expUser.textContent=current()?.name||'-'; expToday.textContent=new Date().toLocaleDateString(); expPaidBy.value=current()?.name||''; toggleOtherExpense(); renderAllExpenses();
+</script>
+<script>endLayout();</script>
+<script src='assets/js/v12.js'><\/script></body></html>

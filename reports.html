@@ -1,0 +1,170 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports Pro - BASOTECH BOS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .report-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(135deg,rgba(21,94,239,.12),rgba(15,159,110,.10));border:1px solid var(--border);border-radius:26px;padding:24px;margin-bottom:18px}.report-hero h1{margin:0 0 7px;font-size:32px}.report-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.report-controls input,.report-controls select{padding:11px 13px;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--text)}.score-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.score-item{padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--bg)}.score-item strong{display:block;font-size:20px;margin-top:5px}.insight{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;background:var(--bg);border:1px solid var(--border);margin:8px 0}.report-actions{display:flex;gap:8px;flex-wrap:wrap}.chart-line{height:220px;border-radius:18px;background:linear-gradient(180deg,rgba(21,94,239,.12),rgba(15,159,110,.09));padding:18px;display:flex;align-items:end;gap:12px}.chart-line .bar{background:linear-gradient(180deg,#155eef,#0f9f6e)}.print-header-pro{display:none;text-align:center;margin-bottom:18px}.archive-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:15px;background:var(--bg);margin:8px 0}@media(max-width:1000px){.score-grid{grid-template-columns:1fr 1fr}.report-hero{display:block}.report-actions{margin-top:12px}.report-controls input,.report-controls select{width:100%}}@media print{.no-print,.sidebar,.topbar{display:none!important}.main{margin:0!important}.content{padding:0!important}.print-header-pro{display:block!important}.card{box-shadow:none!important}.tabs,.report-controls,.report-actions{display:none!important}}
+  </style>
+<link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body>
+<script src="assets/js/app.js"></script>
+<script>enforce();layout('reports')</script>
+
+<div class="print-header-pro">
+  <h2 data-business-name>BASOTECH ICT SOLUTIONS</h2>
+  <p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p>
+  <h3 id="printTitle">Professional Business Report</h3>
+  <p id="printMeta"></p>
+</div>
+
+<div class="report-hero">
+  <div>
+    <span class="badge ok">📊 Enterprise Reports</span>
+    <h1>Reports Center</h1>
+    <p class="muted">Analyze sales, expenses, profit, customers, staff, services, inventory and business health from one place.</p>
+  </div>
+  <div class="report-actions no-print">
+    <button class="btn" onclick="printCurrentReport()">🖨 Print</button>
+    <button class="btn secondary" onclick="exportCurrentCSV()">📑 Export CSV</button>
+    <button class="btn secondary" onclick="exportCurrentExcel()">📊 Excel-Compatible</button>
+    <button class="btn green" onclick="saveReportArchive()">💾 Save Report</button>
+  </div>
+</div>
+
+<div class="tabs no-print" id="periodTabs">
+  <button class="tab active" data-period="daily" onclick="setPeriod('daily')">📅 Daily</button>
+  <button class="tab" data-period="weekly" onclick="setPeriod('weekly')">📆 Weekly</button>
+  <button class="tab" data-period="monthly" onclick="setPeriod('monthly')">🗓 Monthly</button>
+  <button class="tab" data-period="annual" onclick="setPeriod('annual')">📈 Annual</button>
+  <button class="tab" data-period="custom" onclick="setPeriod('custom')">📂 Custom</button>
+</div>
+
+<div class="report-controls no-print">
+  <select id="reportType" onchange="renderReports()">
+    <option value="financial">Financial Report</option>
+    <option value="services">Services Report</option>
+    <option value="customers">Customer Report</option>
+    <option value="staff">Staff Report</option>
+    <option value="expenses">Expense Report</option>
+    <option value="inventory">Inventory Report</option>
+    <option value="payments">Payment Method Report</option>
+  </select>
+  <input type="date" id="fromDate" onchange="renderReports()">
+  <input type="date" id="toDate" onchange="renderReports()">
+  <input id="reportSearch" placeholder="Search customer, service, staff, category..." oninput="renderReports()">
+  <button class="btn secondary" onclick="clearFilters()">Clear Filters</button>
+</div>
+
+<div class="cards" id="reportCards"></div>
+
+<div class="section">
+  <div class="card">
+    <h2>Business Scorecard</h2>
+    <div class="health-wrap">
+      <div class="health-ring"><span id="healthScore">0</span></div>
+      <div>
+        <h3 id="healthText">Calculating...</h3>
+        <p class="muted">Score is based on profit, debt, expenses, stock and activity.</p>
+      </div>
+    </div>
+    <div class="score-grid" style="margin-top:14px" id="scoreGrid"></div>
+  </div>
+  <div class="card">
+    <h2>Smart Business Insights</h2>
+    <div id="insights"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card">
+    <h2>Sales / Expenses / Profit</h2>
+    <div class="pie" id="financePie"></div>
+    <p class="muted" id="financePieText"></p>
+  </div>
+  <div class="card">
+    <h2>Daily Profit Trend</h2>
+    <div class="chart-line" id="profitBars"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card full table-wrap">
+    <h2 id="tableTitle">Report Table</h2>
+    <table id="reportTable"></table>
+  </div>
+</div>
+
+<div class="section no-print">
+  <div class="card full">
+    <h2>Report Archive</h2>
+    <p class="muted">Saved reports can be printed or exported again later.</p>
+    <div id="reportArchive"></div>
+  </div>
+</div>
+
+<script>
+endLayout();
+let currentPeriod='daily';
+function asDate(x){return new Date(x.date||x.time||x.createdAt||Date.now())}
+function inPeriod(item){
+  let d=asDate(item), now=new Date(); d.setHours(0,0,0,0); let today=new Date(); today.setHours(0,0,0,0);
+  if(currentPeriod==='daily') return d.getTime()===today.getTime();
+  if(currentPeriod==='weekly'){let start=new Date(today); start.setDate(today.getDate()-today.getDay()); return d>=start && d<=now;}
+  if(currentPeriod==='monthly') return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  if(currentPeriod==='annual') return d.getFullYear()===now.getFullYear();
+  if(currentPeriod==='custom'){
+    let f=fromDate.value?new Date(fromDate.value):null, t=toDate.value?new Date(toDate.value):null;
+    if(f){f.setHours(0,0,0,0); if(d<f)return false} if(t){t.setHours(23,59,59,999); if(asDate(item)>t)return false} return true;
+  }
+  return true;
+}
+function setPeriod(p){currentPeriod=p;document.querySelectorAll('#periodTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.period===p));renderReports();}
+function clearFilters(){reportSearch.value='';fromDate.value='';toDate.value='';renderReports();}
+function reportData(){
+  let q=(reportSearch.value||'').toLowerCase();
+  let records=load('records',[]).filter(r=>!r.deleted).filter(inPeriod).filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+  let expenses=load('expenses').filter(inPeriod).filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+  let customers=load('customers').filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+  let inventory=load('inventory').filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+  return {records,expenses,customers,inventory,services:load('services'),payroll:load('payroll'),tasks:load('tasks')};
+}
+function sum(a,k){return a.reduce((t,x)=>t+Number(x[k]||0),0)}
+function calc(){let d=reportData(); let sales=sum(d.records,'amount'), recExpense=sum(d.records,'totalExpense'), directExp=sum(d.expenses,'amount'); let gross=sum(d.records,'profit'); let net=gross-directExp; let debt=sum(d.records,'balance'); let invVal=d.inventory.reduce((a,b)=>a+(Number(b.qty||0)*Number(b.cost||0)),0); return {...d,sales,recExpense,directExp,gross,net,debt,invVal};}
+function renderReports(){
+  let c=calc();
+  reportCards.innerHTML=[['💰 Total Sales',money(c.sales)],['💸 Total Expenses',money(c.recExpense+c.directExp)],['📈 Gross Profit',money(c.gross)],['💎 Net Profit',money(c.net)],['👥 Customers',c.customers.length],['📦 Inventory Value',money(c.invVal)],['💵 Outstanding Debt',money(c.debt)],['📊 Transactions',c.records.length]].map(x=>`<div class='card kpi'><h3>${x[0]}</h3><div class='metric'>${x[1]}</div></div>`).join('');
+  renderScore(c); renderInsights(c); renderCharts(c); renderTable(c); renderArchive();
+  printTitle.textContent=(reportType.options[reportType.selectedIndex].text)+' - '+currentPeriod.toUpperCase();
+  printMeta.textContent='Generated by '+(current()?.name||'User')+' • '+new Date().toLocaleString();
+}
+function renderScore(c){
+  let score=70; if(c.net>0)score+=10; if(c.debt>0)score-=8; if(c.directExp>c.gross)score-=12; if(c.inventory.some(i=>Number(i.qty||0)<=Number(i.min||0)))score-=8; if(c.records.length>0)score+=8; score=Math.max(0,Math.min(100,score));
+  healthScore.textContent=score; healthText.textContent=score>=85?'Excellent Business Health':score>=70?'Good Business Health':score>=50?'Needs Attention':'Critical';
+  scoreGrid.innerHTML=[['Sales Performance',c.sales>0?'Excellent':'No Sales'],['Expense Control',c.directExp<=c.gross?'Good':'High Expense'],['Customer Growth',c.customers.length+' Customers'],['Inventory Health',c.inventory.filter(i=>Number(i.qty||0)<=Number(i.min||0)).length+' Low Stock'],['Profitability',money(c.net)]].map(x=>`<div class='score-item'><span class='muted'>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+}
+function topBy(arr,keyName,valName){let m={}; arr.forEach(x=>{let k=x[keyName]||'Unknown'; m[k]=(m[k]||0)+Number(x[valName]||0)}); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['None',0];}
+function renderInsights(c){let topService=topBy(c.records,'service','profit'); let topExpense=topBy(c.expenses,'category','amount'); let low=c.inventory.filter(i=>Number(i.qty||0)<=Number(i.min||0)).length; let txt=[`📌 ${topService[0]} is currently the strongest service by profit.`,`💸 Highest expense category: ${topExpense[0]} (${money(topExpense[1])}).`,`👥 Outstanding customer debt: ${money(c.debt)}.`, low?`⚠️ ${low} inventory item(s) are low stock.`:`✅ Inventory health is okay.`,`📊 Net profit for selected period: ${money(c.net)}.`]; insights.innerHTML=txt.map(x=>`<div class='insight'><b>${x.split(' ')[0]}</b><span>${x.substring(2)}</span></div>`).join('');}
+function renderCharts(c){let total=Math.max(c.sales+c.directExp+Math.abs(c.net),1); let salesPct=Math.round(c.sales/total*100), expPct=Math.round(c.directExp/total*100); financePie.style.background=`conic-gradient(#155eef 0 ${salesPct}%, #ef4444 ${salesPct}% ${salesPct+expPct}%, #0f9f6e ${salesPct+expPct}% 100%)`; financePieText.textContent=`Sales ${money(c.sales)} • Expenses ${money(c.directExp)} • Net Profit ${money(c.net)}`; let days={}; c.records.forEach(r=>{let d=asDate(r).toLocaleDateString();days[d]=(days[d]||0)+Number(r.profit||0)}); c.expenses.forEach(e=>{let d=asDate(e).toLocaleDateString();days[d]=(days[d]||0)-Number(e.amount||0)}); let vals=Object.entries(days).slice(-8); let mx=Math.max(...vals.map(x=>Math.abs(x[1])),1); profitBars.innerHTML=vals.length?vals.map(x=>`<div style='flex:1;text-align:center'><div class='bar' title='${x[0]}: ${money(x[1])}' style='height:${Math.max(18,Math.abs(x[1])/mx*180)}px'></div><small class='muted'>${x[0].split('/').slice(0,2).join('/')}</small></div>`).join(''):'<p class="muted">No profit trend data yet.</p>';}
+function renderTable(c){let type=reportType.value; let rows=[]; let head='';
+ if(type==='financial'){head='<tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Service</th><th>Sales</th><th>Expense</th><th>Profit</th><th>Staff</th></tr>'; rows=c.records.map(x=>`<tr><td>${x.receipt||''}</td><td>${x.date||''}</td><td>${x.customer||''}</td><td>${x.service||''}</td><td>${money(x.amount)}</td><td>${money(x.totalExpense)}</td><td>${money(x.profit)}</td><td>${x.staff||''}</td></tr>`);}
+ if(type==='expenses'){head='<tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Payment</th><th>Added By</th></tr>'; rows=c.expenses.map(x=>`<tr><td>${x.date||x.time||''}</td><td>${x.category||''}</td><td>${x.desc||x.description||''}</td><td>${money(x.amount)}</td><td>${x.payment||''}</td><td>${x.staff||x.addedBy||''}</td></tr>`);}
+ if(type==='services'){let map={}; c.records.forEach(r=>{let k=r.service||'Unknown'; if(!map[k])map[k]={service:k,count:0,sales:0,expense:0,profit:0}; map[k].count++; map[k].sales+=Number(r.amount||0); map[k].expense+=Number(r.totalExpense||0); map[k].profit+=Number(r.profit||0)}); head='<tr><th>Service</th><th>Usage</th><th>Revenue</th><th>Expense</th><th>Profit</th></tr>'; rows=Object.values(map).map(x=>`<tr><td>${x.service}</td><td>${x.count}</td><td>${money(x.sales)}</td><td>${money(x.expense)}</td><td>${money(x.profit)}</td></tr>`);}
+ if(type==='customers'){head='<tr><th>Customer</th><th>Phone</th><th>Type</th><th>Total Spent</th><th>Outstanding</th><th>Last Visit</th></tr>'; rows=c.customers.map(x=>`<tr><td>${x.name}</td><td>${x.phone||''}</td><td>${x.type||''}</td><td>${money(x.totalSpent)}</td><td>${money(x.debt||x.outstanding)}</td><td>${x.lastVisit||''}</td></tr>`);}
+ if(type==='staff'){let map={}; c.records.forEach(r=>{let k=r.staff||'Unknown'; if(!map[k])map[k]={staff:k,count:0,sales:0,profit:0}; map[k].count++; map[k].sales+=Number(r.amount||0); map[k].profit+=Number(r.profit||0)}); head='<tr><th>Staff</th><th>Records</th><th>Sales</th><th>Profit</th><th>Performance</th></tr>'; rows=Object.values(map).map(x=>`<tr><td>${x.staff}</td><td>${x.count}</td><td>${money(x.sales)}</td><td>${money(x.profit)}</td><td><span class='badge ok'>Active</span></td></tr>`);}
+ if(type==='inventory'){head='<tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit Cost</th><th>Value</th><th>Status</th></tr>'; rows=c.inventory.map(x=>`<tr><td>${x.name}</td><td>${x.category||''}</td><td>${x.qty||0}</td><td>${money(x.cost)}</td><td>${money((x.qty||0)*(x.cost||0))}</td><td>${Number(x.qty||0)<=Number(x.min||0)?'<span class="badge red">Low Stock</span>':'<span class="badge ok">OK</span>'}</td></tr>`);}
+ if(type==='payments'){let map={}; c.records.forEach(r=>{let k=r.payment||r.paymentMethod||'Unknown'; map[k]=(map[k]||0)+Number(r.amount||0)}); head='<tr><th>Payment Method</th><th>Total Amount</th><th>Share</th></tr>'; let total=Object.values(map).reduce((a,b)=>a+b,0)||1; rows=Object.entries(map).map(x=>`<tr><td>${x[0]}</td><td>${money(x[1])}</td><td>${Math.round(x[1]/total*100)}%</td></tr>`);}
+ tableTitle.textContent=reportType.options[reportType.selectedIndex].text; reportTable.innerHTML=head+(rows.join('')||'<tr><td colspan="8" class="muted">No report data found for this period.</td></tr>');
+}
+function currentRows(){return Array.from(document.querySelectorAll('#reportTable tr')).map(tr=>Array.from(tr.children).map(td=>td.textContent.trim()))}
+function exportCurrentCSV(){let rows=currentRows(); let csv=rows.map(r=>r.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='BASOTECH_Report_'+currentPeriod+'.csv'; a.click(); log('Export CSV','Reports',currentPeriod);}
+function exportCurrentExcel(){let html='<table>'+document.getElementById('reportTable').innerHTML+'</table>'; let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'application/vnd.ms-excel'})); a.download='BASOTECH_Report_'+currentPeriod+'.xls'; a.click(); log('Export Excel','Reports',currentPeriod);}
+function printCurrentReport(){log('Print report','Reports',currentPeriod); window.print();}
+function saveReportArchive(){let a=load('reportArchive'); a.unshift({id:gid(),name:reportType.options[reportType.selectedIndex].text+' - '+currentPeriod,time:new Date().toLocaleString(),by:current()?.name||'User',type:reportType.value,period:currentPeriod}); save('reportArchive',a); log('Save report archive','Reports',currentPeriod); showAlert('success','Report Saved','Report has been saved in the archive.'); renderArchive();}
+function renderArchive(){let a=load('reportArchive'); reportArchive.innerHTML=a.length?a.slice(0,8).map(x=>`<div class='archive-row'><div><b>${x.name}</b><br><span class='muted'>${x.time} • Generated by ${x.by}</span></div><button class='btn secondary small' onclick='printCurrentReport()'>Print Again</button></div>`).join(''):'<p class="muted">No saved reports yet.</p>';}
+renderReports();
+</script>
+<script src='assets/js/v12.js'></script></body>
+</html>

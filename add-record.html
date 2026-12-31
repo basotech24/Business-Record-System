@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Add Record</title><link rel="stylesheet" href="assets/css/style.css"><link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head><body class='add-record-page'><script src="assets/js/app.js"></script><script>enforce();layout('add-record')</script>
+<div class="print-header"><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div id="businessClosedNotice" class="business-closed-notice" hidden>🔒 <b>Business Day Closed.</b> New transactions are temporarily disabled. Only Admin or Super Admin can reopen the business.</div>
+<div class="page-head-pro">
+  <div>
+    <span class="badge ok">Transaction Entry</span>
+    <h1>Add Record</h1>
+    <p class="muted">Create sales records with fixed service pricing, automatic expenses, profit, balance and receipt generation.</p>
+  </div>
+  <div class="head-meta">
+    <div><b id="txnNo">BOS-000000</b><small>Transaction No</small></div>
+    <div><b id="txnTime">--</b><small>Date & Time</small></div>
+  </div>
+</div>
+
+<div class="section add-record-pro">
+  <div class="card form-card">
+    <h2>New Transaction</h2>
+    <div class="grid2">
+      <div><label>Customer Name</label><input id="customer" list="customerList" oninput="selectCustomerFromName()" placeholder="Search or type customer name"><datalist id="customerList"></datalist></div>
+      <div><label>Phone Number</label><input id="cphone" placeholder="Customer phone"></div>
+      <div class="full"><label>Address</label><input id="caddress" placeholder="Customer address optional"></div>
+    </div>
+
+    <label>Service</label>
+    <select id="service" onchange="updateCalc()"></select>
+
+    <div class="grid3 readonly-grid">
+      <div><label>Unit Price (Fixed)</label><input id="unitPrice" readonly></div>
+      <div><label>Fixed Expense/Unit</label><input id="fixedExpense" readonly></div>
+      <div><label>Profit Per Unit</label><input id="profitPerUnit" readonly></div>
+      <div><label>Service Category</label><input id="serviceCategory" readonly></div>
+      <div><label>Quantity</label><input id="quantity" type="number" value="1" min="1" oninput="updateCalc()"></div>
+      <div><label>Priority</label><select id="priority"><option>Normal</option><option>Urgent</option><option>VIP</option></select></div>
+    </div>
+
+    <div class="grid2 calc-grid">
+      <div><label>Gross Total</label><input id="grossTotal" readonly></div>
+      <div><label>Amount To Collect</label><input id="amountToCollect" type="number" min="0" oninput="markAmountManual();updateCalc()"></div>
+      <div><label>Total Expense</label><input id="totalExpense" readonly></div>
+      <div><label>Profit</label><input id="profit" readonly></div>
+    </div>
+
+    <div class="grid2">
+      <div><label>Payment Status</label><select id="paymentStatus" onchange="updatePaymentFields();updateCalc()"><option>Paid</option><option>Part Payment</option><option>Credit</option></select></div>
+      <div><label>Amount Paid</label><input id="amountPaid" type="number" value="0" oninput="updateCalc()"></div>
+      <div><label>Payment Method</label><select id="payment" onchange="updatePaymentFields()"><option>Cash</option><option>Transfer</option><option>POS</option><option>Other</option></select></div>
+      <div id="providerWrap"><label>Transfer Provider</label><select id="provider" onchange="updatePaymentFields()"><option></option><option>OPay</option><option>Moniepoint</option><option>PalmPay</option><option>Bank Transfer</option><option>Other</option></select></div>
+      <div id="otherPayWrap" style="display:none"><label>Other Payment Method</label><input id="otherPayment" placeholder="Enter payment method"></div>
+      <div><label>Balance</label><input id="balance" readonly></div>
+    </div>
+
+    <label>Attach File (Optional)</label><input id="attachment" type="file">
+    <label>Remarks / Notes</label><textarea id="remarks" placeholder="Any important note about this transaction"></textarea>
+
+    <div class="actions-row">
+      <button class="btn" onclick="saveRecord('save')">Save</button>
+      <button class="btn green" onclick="saveRecord('print')">Save & Print Receipt</button>
+      <button class="btn secondary" onclick="saveRecord('new')">Save & Add Another</button>
+      <button class="btn gray" onclick="clearRecordForm()">Clear</button>
+    </div>
+  </div>
+
+  <div class="card summary-card-pro">
+    <h2>Transaction Summary</h2>
+    <div class="summary-box">
+      <div><span>Customer</span><b id="sumCustomer">Walk-in</b></div>
+      <div><span>Service</span><b id="sumService">Select service</b></div>
+      <div><span>Quantity</span><b id="sumQty">1</b></div>
+      <div><span>Total Amount</span><b id="sumAmount">₦0</b></div>
+      <div><span>Total Expense</span><b id="sumExpense">₦0</b></div>
+      <div><span>Profit</span><b id="sumProfit" class="good-text">₦0</b></div>
+      <div><span>Paid</span><b id="sumPaid">₦0</b></div>
+      <div><span>Balance</span><b id="sumBalance" class="warn-text">₦0</b></div>
+      <div><span>Payment</span><b id="sumPayment">Cash</b></div>
+      <div><span>Status</span><b id="sumStatus">Paid</b></div>
+    </div>
+    <div class="assistant-box" style="margin-top:16px">
+      <p>💡 The standard service price and expense are locked. Amount To Collect can be adjusted to the actual customer charge.</p>
+      <p>🧾 Use Save & Print Receipt for customers who need receipt immediately.</p>
+      <p>⚠️ Part payment or credit will automatically appear as customer debt.</p>
+    </div>
+  </div>
+
+  <div class="card full">
+    <div class="section-title-row"><h2>Recent Records History</h2><button class="btn secondary small" onclick="location.href='records.html'">View All Records</button></div>
+    <div id="recent"></div>
+  </div>
+</div>
+<script>endLayout();initAddRecordPage();</script><script src='assets/js/v12.js'></script></body></html>

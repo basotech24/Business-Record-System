@@ -1,0 +1,129 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Inventory</title><link rel='stylesheet' href='assets/css/style.css'><link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head><body class='inventory-page'><script src='assets/js/app.js'></script><script>enforce();layout('inventory')</script>
+<div class='print-header'><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class='page-head-pro'>
+  <div><span class='portal-tag'>📦 Inventory Control Center</span><h1>Inventory Management</h1><p class='muted'>Manage stock, suppliers, stock in/out, low-stock alerts, inventory value and item movement history.</p></div>
+  <div class='head-meta'>
+    <div><small>Module</small><b>Stock & Supplies</b></div>
+    <div><small>Access</small><b id='invAccess'>Admin Control</b></div>
+  </div>
+</div>
+
+<div class='cards' id='invCards'></div>
+
+<div class='section inventory-pro-section'>
+  <div class='card form-card'>
+    <div class='section-title-row'><h2 id='formTitle'>Add Inventory Item</h2><span class='badge ok'>Editable Stock</span></div>
+    <input type='hidden' id='iId'>
+    <div class='grid2'>
+      <div><label>Item Name</label><input id='iName' placeholder='e.g. A4 Paper'></div>
+      <div><label>Category</label><select id='iCat'><option>Paper</option><option>Ink/Toner</option><option>ID Materials</option><option>Lamination</option><option>Binding</option><option>Office Supplies</option><option>Devices</option><option>SIM/Data</option><option>Other</option></select></div>
+      <div><label>Quantity</label><input id='iQty' type='number' placeholder='Current quantity'></div>
+      <div><label>Unit Cost</label><input id='iCost' type='number' placeholder='Cost per unit'></div>
+      <div><label>Minimum Stock Level</label><input id='iMin' type='number' placeholder='Low stock alert level'></div>
+      <div><label>Supplier</label><input id='iSupplier' placeholder='Supplier name'></div>
+      <div><label>Storage Location</label><input id='iLocation' placeholder='e.g. Store shelf A'></div>
+      <div><label>Barcode / QR Code</label><input id='iCode' placeholder='Optional barcode or QR code'></div>
+      <div><label>Purchase Receipt No.</label><input id='iReceipt' placeholder='Optional receipt number'></div>
+      <div><label>Expiry Date</label><input id='iExpiry' type='date'></div>
+    </div>
+    <label>Linked Services</label><input id='iLinked' placeholder='e.g. Photocopy, Printing'>
+    <label>Notes</label><textarea id='iNotes' placeholder='Internal notes about this inventory item'></textarea>
+    <div class='actions-row'>
+      <button class='btn' id='saveInvBtn' onclick='saveInventoryItem()'>Save Item</button>
+      <button class='btn secondary' onclick='clearInventoryForm()'>Clear</button>
+      <button class='btn secondary' onclick='printInventoryReport()'>Print Report</button>
+      <button class='btn secondary' onclick='exportInventoryCSV()'>Export CSV</button>
+    </div>
+  </div>
+
+  <div class='card summary-card-pro inventory-health-card'>
+    <h2>Inventory Health</h2>
+    <div class='health-wrap'>
+      <div class='health-ring' id='invHealthRing'><span id='invHealthScore'>0</span><small>Score</small></div>
+      <div class='inventory-health-copy'><h3 id='invHealthText'>Stock Status</h3><p class='muted'>Based on the proportion of active items at or below their minimum stock level.</p><div id='invHealthMeta' class='inventory-health-meta'>No inventory data yet.</div></div>
+    </div>
+    <hr style='border:0;border-top:1px solid var(--border);margin:16px 0'>
+    <h3>Low Stock Alerts</h3>
+    <div class='mini-list' id='lowStockAlerts'></div>
+  </div>
+</div>
+
+<div class='card full' style='margin-top:18px'>
+  <div class='section-title-row'>
+    <div><h2>Inventory Items</h2><p class='muted'>View, edit, stock in, stock out, adjust, print, archive or restore stock items.</p></div>
+    <div class='records-tools no-print'>
+      <input id='invSearch' class='field' placeholder='Search item, supplier, category...' oninput='renderInventoryPro()'>
+      <select id='invCategoryFilter' class='field' onchange='renderInventoryPro()'><option value=''>All Categories</option></select>
+      <select id='invStatusFilter' class='field' onchange='renderInventoryPro()'><option value=''>All Status</option><option>OK</option><option>Low Stock</option><option>Out of Stock</option><option>Archived</option></select>
+    </div>
+  </div>
+  <div class='table-wrap vertical-table-scroll inventory-directory-scroll'><table id='invTable'></table></div>
+</div>
+
+<div class='section'>
+  <div class='card'>
+    <h2>Stock Movement History</h2>
+    <p class='muted'>Every stock in, stock out, adjustment and archive action is recorded here.</p>
+    <div class='table-wrap vertical-table-scroll inventory-history-scroll'><table id='movementTable'></table></div>
+  </div>
+  <div class='card'>
+    <h2>Supplier Summary</h2>
+    <p class='muted'>Track the suppliers connected to stock items.</p>
+    <div class='table-wrap vertical-table-scroll inventory-history-scroll'><table id='supplierTable'></table></div>
+  </div>
+</div>
+
+<div class='section inventory-chart-section'>
+  <div class='card'><h2>Stock Value by Category</h2><div class='mini-chart' id='invValueBars'></div></div>
+  <div class='card'><h2>Stock Status</h2><div class='pie' id='invStatusPie'></div><div class='legend'><span><i class='dot green'></i>OK</span><span><i class='dot yellow'></i>Low</span><span><i class='dot blue'></i>Out</span></div></div>
+  <div class='card assistant-box'><h2>Inventory Assistant</h2><div id='invInsights'></div></div>
+</div>
+
+<div class='modal-overlay' id='inventoryModal'></div>
+
+<script>endLayout();
+function invItems(){return load('inventory').map(x=>({archived:false,location:'',code:'',receipt:'',expiry:'',linked:'',...x,qty:Number(x.qty||0),cost:Number(x.cost||0),min:Number(x.min||0)}))}
+function saveInvItems(items){save('inventory',items)}
+function invMovements(){return load('inventoryMovements',[])}
+function saveInvMovements(m){save('inventoryMovements',m)}
+function invStatus(i){ if(i.archived) return 'Archived'; if(Number(i.qty)<=0) return 'Out of Stock'; if(Number(i.qty)<=Number(i.min)) return 'Low Stock'; return 'OK'}
+function invStatusBadge(i){let s=invStatus(i); let cls=s==='OK'?'ok':s==='Low Stock'?'warn':s==='Out of Stock'?'red':'status-deleted'; return `<span class='badge ${cls}'>${s}</span>`}
+function inventoryValue(items=invItems()){return items.filter(i=>!i.archived).reduce((s,i)=>s+(Number(i.qty||0)*Number(i.cost||0)),0)}
+function addInvMove(item,type,qty,reason){let m=invMovements();m.unshift({id:gid(),itemId:item.id,item:item.name,type,qty:Number(qty||0),reason:reason||'',staff:current()?.name||'System',time:new Date().toLocaleString()});saveInvMovements(m);}
+function clearInventoryForm(){['iId','iName','iQty','iCost','iMin','iSupplier','iLocation','iCode','iReceipt','iExpiry','iLinked','iNotes'].forEach(id=>{let e=document.getElementById(id); if(e)e.value=''}); if(iCat)iCat.value='Paper'; formTitle.textContent='Add Inventory Item'; saveInvBtn.textContent='Save Item'}
+function saveInventoryItem(){
+ if(!isAdmin()){showAlert('error','Access Denied','Only Admin or Super Admin can add or edit inventory items.');return}
+ let item={id:iId.value||gid(),name:iName.value.trim(),category:iCat.value,qty:Number(iQty.value||0),cost:Number(iCost.value||0),min:Number(iMin.value||0),supplier:iSupplier.value.trim(),location:iLocation.value.trim(),code:iCode.value.trim(),receipt:iReceipt.value.trim(),expiry:iExpiry.value,linked:iLinked.value.trim(),notes:iNotes.value.trim(),createdAt:new Date().toISOString(),archived:false};
+ if(!item.name){showAlert('error','Missing Item','Item name is required.');return}
+ let items=invItems(); let old=items.find(x=>x.id===item.id);
+ if(old){ item.createdAt=old.createdAt||item.createdAt; item.archived=old.archived||false; items=items.map(x=>x.id===item.id?{...old,...item}:x); addInvMove(item,'Edited',0,'Inventory item updated'); log('Inventory edited','Inventory',item.name); showAlert('success','Item Updated','Inventory item updated successfully.'); }
+ else{ items.unshift(item); addInvMove(item,'Stock In',item.qty,'Opening stock / new item'); log('Inventory added','Inventory',item.name); showAlert('success','Item Added','Inventory item saved successfully.'); }
+ saveInvItems(items); clearInventoryForm(); renderInventoryPro();
+}
+function editInv(id){let i=invItems().find(x=>x.id===id); if(!i)return; iId.value=i.id;iName.value=i.name;iCat.value=i.category;iQty.value=i.qty;iCost.value=i.cost;iMin.value=i.min;iSupplier.value=i.supplier||'';iLocation.value=i.location||'';iCode.value=i.code||'';iReceipt.value=i.receipt||'';iExpiry.value=i.expiry||'';iLinked.value=i.linked||'';iNotes.value=i.notes||'';formTitle.textContent='Edit Inventory Item';saveInvBtn.textContent='Update Item'; window.scrollTo({top:0,behavior:'smooth'});}
+function stockIn(id){let i=invItems().find(x=>x.id===id); if(!i)return; customPrompt('Stock In',`Add quantity to ${i.name}`,['Quantity','Reason'],(vals)=>{let qty=Number(vals[0]||0); if(qty<=0)return showAlert('error','Invalid Quantity','Quantity must be greater than zero.'); let items=invItems().map(x=>x.id===id?{...x,qty:Number(x.qty)+qty}:x); saveInvItems(items); addInvMove(i,'Stock In',qty,vals[1]); log('Stock in','Inventory',i.name+' +'+qty); renderInventoryPro();showAlert('success','Stock Added','Stock increased successfully.');});}
+function stockOut(id){let i=invItems().find(x=>x.id===id); if(!i)return; customPrompt('Stock Out',`Remove quantity from ${i.name}`,['Quantity','Reason'],(vals)=>{let qty=Number(vals[0]||0); if(qty<=0)return showAlert('error','Invalid Quantity','Quantity must be greater than zero.'); if(qty>Number(i.qty))return showAlert('error','Insufficient Stock','You cannot remove more than current quantity.'); let items=invItems().map(x=>x.id===id?{...x,qty:Number(x.qty)-qty}:x); saveInvItems(items); addInvMove(i,'Stock Out',qty,vals[1]); log('Stock out','Inventory',i.name+' -'+qty); renderInventoryPro();showAlert('success','Stock Removed','Stock reduced successfully.');});}
+function adjustStock(id){let i=invItems().find(x=>x.id===id); if(!i)return; customPrompt('Stock Adjustment',`Set new quantity for ${i.name}`,['New Quantity','Reason'],(vals)=>{let qty=Number(vals[0]); if(qty<0||isNaN(qty))return showAlert('error','Invalid Quantity','Quantity cannot be negative.'); let diff=qty-Number(i.qty); let items=invItems().map(x=>x.id===id?{...x,qty}:x); saveInvItems(items); addInvMove(i,'Adjustment',diff,vals[1]||'Manual adjustment'); log('Stock adjusted','Inventory',`${i.name} ${i.qty} to ${qty}`); renderInventoryPro();showAlert('success','Stock Adjusted','Quantity updated successfully.');});}
+function archiveInv(id){let i=invItems().find(x=>x.id===id); if(!i)return; if(!isSuper()&&!isAdmin())return showAlert('error','Access Denied','Only Admin can archive inventory items.'); confirmBox('Archive Item',`Remove ${i.name} from active inventory?`,()=>{let items=invItems().map(x=>x.id===id?{...x,archived:true,archivedBy:current()?.name,archivedAt:new Date().toLocaleString()}:x); saveInvItems(items); addInvMove(i,'Archived',0,'Item archived'); log('Inventory archived','Inventory',i.name); renderInventoryPro();});}
+function restoreInv(id){let i=invItems().find(x=>x.id===id); if(!i)return; confirmBox('Restore Item',`Restore ${i.name} to active inventory?`,()=>{let items=invItems().map(x=>x.id===id?{...x,archived:false}:x); saveInvItems(items); addInvMove(i,'Restored',0,'Item restored'); log('Inventory restored','Inventory',i.name); renderInventoryPro();});}
+function viewInv(id){let i=invItems().find(x=>x.id===id); if(!i)return; let moves=invMovements().filter(m=>m.itemId===id).slice(0,8); inventoryModal.innerHTML=`<div class='modal inventory-detail-modal'><div class='section-title-row'><div><div class='modal-icon'>📦</div><h2>${i.name}</h2><p class='muted'>${i.category} • ${invStatusBadge(i)}</p></div><button class='btn gray small' onclick='inventoryModal.classList.remove("show")'>Close</button></div><div class='info-grid'><div><small>Quantity</small><b>${i.qty}</b></div><div><small>Minimum Level</small><b>${i.min}</b></div><div><small>Unit Cost</small><b>${money(i.cost)}</b></div><div><small>Total Value</small><b>${money(i.qty*i.cost)}</b></div><div><small>Supplier</small><b>${i.supplier||'-'}</b></div><div><small>Location</small><b>${i.location||'-'}</b></div><div><small>Barcode/QR</small><b>${i.code||'-'}</b></div><div><small>Expiry</small><b>${i.expiry||'-'}</b></div><div><small>Linked Services</small><b>${i.linked||'-'}</b></div><div><small>Receipt No.</small><b>${i.receipt||'-'}</b></div></div><div class='drawer-section'><h3>Notes</h3><p>${i.notes||'No notes.'}</p></div><div class='drawer-section'><h3>Recent Movement</h3><div class='timeline-small'>${moves.map(m=>`<div><b>${m.type}</b> • ${m.qty} • ${m.staff}<br><small>${m.time} - ${m.reason||''}</small></div>`).join('')||'<p class="muted">No movement yet.</p>'}</div></div><div class='actions-row'><button class='btn' onclick='printInventoryItem("${i.id}")'>Print Item Report</button><button class='btn secondary' onclick='inventoryModal.classList.remove("show");editInv("${i.id}")'>Edit</button></div></div>`; inventoryModal.classList.add('show');}
+function customPrompt(title,msg,fields,cb){let html=`<div class='modal'><h2>${title}</h2><p class='muted'>${msg}</p>${fields.map((f,i)=>`<input class='field' id='prompt_${i}' placeholder='${f}' ${f.toLowerCase().includes('quantity')||f.toLowerCase().includes('cost')||f.toLowerCase().includes('new')?'type="number"':''}>`).join('')}<div class='modal-actions'><button class='btn' id='promptOk'>Save</button><button class='btn gray' id='promptCancel'>Cancel</button></div></div>`; modalOverlay.innerHTML=html; modalOverlay.classList.add('show');promptCancel.onclick=()=>modalOverlay.classList.remove('show');promptOk.onclick=()=>{let vals=fields.map((_,i)=>document.getElementById('prompt_'+i).value);modalOverlay.classList.remove('show');cb(vals)}}
+function filterInventory(){let items=invItems(); let q=(invSearch?.value||'').toLowerCase(); let cat=invCategoryFilter?.value||''; let stat=invStatusFilter?.value||''; return items.filter(i=>{let text=[i.name,i.category,i.supplier,i.location,i.code,i.linked].join(' ').toLowerCase(); if(q&&!text.includes(q))return false; if(cat&&i.category!==cat)return false; if(stat&&invStatus(i)!==stat)return false; return true;})}
+function renderInventoryPro(){let items=invItems(); let active=items.filter(i=>!i.archived); let low=active.filter(i=>i.qty>0&&i.qty<=i.min); let out=active.filter(i=>i.qty<=0); let val=inventoryValue(items); let movesToday=invMovements().filter(m=>sameDay(new Date(m.time),new Date())); let stockInToday=movesToday.filter(m=>m.type==='Stock In').reduce((s,m)=>s+Number(m.qty||0),0); let stockOutToday=movesToday.filter(m=>m.type==='Stock Out').reduce((s,m)=>s+Number(m.qty||0),0);
+ invCards.innerHTML=`<div class='card kpi'><div class='kpi-icon'>📦</div><h3>Total Items</h3><div class='metric'>${active.length}</div></div><div class='card kpi'><div class='kpi-icon'>💎</div><h3>Stock Value</h3><div class='metric'>${money(val)}</div></div><div class='card kpi'><div class='kpi-icon'>⚠️</div><h3>Low Stock</h3><div class='metric'>${low.length}</div></div><div class='card kpi'><div class='kpi-icon'>⛔</div><h3>Out of Stock</h3><div class='metric'>${out.length}</div></div><div class='card kpi'><div class='kpi-icon'>📥</div><h3>Stock In Today</h3><div class='metric'>${stockInToday}</div></div><div class='card kpi'><div class='kpi-icon'>📤</div><h3>Stock Out Today</h3><div class='metric'>${stockOutToday}</div></div>`;
+ invAccess.textContent=isAdmin()?'Admin Control':'View Only';
+ let health=active.length?Math.max(0,Math.round(100-((out.length/active.length)*65)-((low.length/active.length)*30))):0; invHealthScore.textContent=health; invHealthText.textContent=!active.length?'No Inventory Yet':health>=85?'Excellent Stock Health':health>=65?'Good Stock Health':health>=40?'Stock Needs Attention':'Critical Stock Level'; invHealthRing.style.background=`conic-gradient(${health>=85?'#16845b':health>=65?'#2563eb':health>=40?'#d97706':'#dc2626'} 0 ${health}%, #e8edf4 ${health}% 100%)`; const healthMeta=document.getElementById('invHealthMeta');if(healthMeta)healthMeta.innerHTML=`<span>${active.length} active items</span><span>${low.length} low stock</span><span>${out.length} out of stock</span>`;
+ lowStockAlerts.innerHTML=(low.concat(out)).slice(0,6).map(i=>`<div class='mini-row danger-row'><span><b>${i.name}</b><small>${invStatus(i)} • Qty ${i.qty} / Min ${i.min}</small></span><button class='btn small' onclick="stockIn('${i.id}')">Stock In</button></div>`).join('')||'<p class="muted">No low stock alerts.</p>';
+ let cats=[...new Set(items.map(i=>i.category).filter(Boolean))]; let currentCat=invCategoryFilter.value; invCategoryFilter.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option>${c}</option>`).join(''); invCategoryFilter.value=currentCat;
+ let filtered=filterInventory(); invTable.innerHTML='<tr><th>Item</th><th>Category</th><th>Qty</th><th>Unit Cost</th><th>Total Value</th><th>Min</th><th>Supplier</th><th>Location</th><th>Status</th><th>Actions</th></tr>'+filtered.map(i=>`<tr><td><b>${i.name}</b><br><small class='muted'>${i.code||'No code'} ${i.linked?'• '+i.linked:''}</small></td><td>${i.category}</td><td>${i.qty}</td><td>${money(i.cost)}</td><td>${money(i.qty*i.cost)}</td><td>${i.min}</td><td>${i.supplier||'-'}</td><td>${i.location||'-'}</td><td>${invStatusBadge(i)}</td><td><button class='btn small' onclick="viewInv('${i.id}')">View</button> ${isAdmin()?`<button class='btn small secondary' onclick="editInv('${i.id}')">Edit</button><button class='btn small green' onclick="stockIn('${i.id}')">In</button><button class='btn small secondary' onclick="stockOut('${i.id}')">Out</button><button class='btn small secondary' onclick="adjustStock('${i.id}')">Adjust</button>${i.archived?`<button class='btn small green' onclick="restoreInv('${i.id}')">Restore</button>`:`<button class='btn small red' onclick="archiveInv('${i.id}')">Archive</button>`}`:''}</td></tr>`).join('');
+ let mv=invMovements().slice(0,14); movementTable.innerHTML='<tr><th>Date</th><th>Item</th><th>Type</th><th>Qty</th><th>Reason</th><th>Staff</th></tr>'+mv.map(m=>`<tr><td>${m.time}</td><td>${m.item}</td><td><span class='badge ${m.type==='Stock In'?'ok':m.type==='Stock Out'?'warn':''}'>${m.type}</span></td><td>${m.qty}</td><td>${m.reason||'-'}</td><td>${m.staff}</td></tr>`).join('');
+ let supplierMap={}; active.forEach(i=>{let s=i.supplier||'Unknown'; supplierMap[s]=supplierMap[s]||{items:0,value:0}; supplierMap[s].items++; supplierMap[s].value+=i.qty*i.cost;}); supplierTable.innerHTML='<tr><th>Supplier</th><th>Items</th><th>Stock Value</th></tr>'+Object.entries(supplierMap).map(([s,v])=>`<tr><td>${s}</td><td>${v.items}</td><td>${money(v.value)}</td></tr>`).join(''); renderInvCharts(active,low,out);
+ if(low.length||out.length){notify('Inventory Alert',`${low.length+out.length} inventory item(s) need attention.`,'warning','admin')}
+}
+function renderInvCharts(active,low,out){let map={};active.forEach(i=>{map[i.category]=(map[i.category]||0)+i.qty*i.cost}); let vals=Object.entries(map).slice(0,8); invValueBars.innerHTML=vals.map(([k,v])=>`<b title='${k} ${money(v)}' style='height:${Math.max(20,Math.min(145,v/1000))}px'></b>`).join('')||'<b style="height:20px"></b>'; let ok=active.length-low.length-out.length; let total=active.length||1; let p1=ok/total*100,p2=(ok+low.length)/total*100; invStatusPie.style.background=`conic-gradient(#0f9f6e 0 ${p1}%, #f59e0b ${p1}% ${p2}%, #ef4444 ${p2}% 100%)`; invInsights.innerHTML=`<p>Inventory value is <b>${money(inventoryValue())}</b>.</p><p>${low.length+out.length?`<b>${low.length+out.length}</b> item(s) need attention.`:'All stock levels look healthy.'}</p><p>${active.length?'Top stock value category: '+(vals[0]?.[0]||'None'):'Add inventory items to start tracking.'}</p>`;}
+function printInventoryReport(){window.print(); log('Inventory report printed','Inventory')}
+function printInventoryItem(id){let i=invItems().find(x=>x.id===id); if(!i)return; let w=window.open('','_blank'); w.document.write(`<html><head><title>${i.name} Report</title><style>body{font-family:Arial;padding:25px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:10px}</style><link rel='stylesheet' href='assets/css/v12.css'></head><body><h2 style='text-align:center'>BASOTECH ICT SOLUTIONS</h2><p style='text-align:center'>Opposite First Gate, Gombe State University<br>Phone: 07088914893</p><h3>Inventory Item Report</h3><table><tr><th>Item</th><td>${i.name}</td></tr><tr><th>Category</th><td>${i.category}</td></tr><tr><th>Quantity</th><td>${i.qty}</td></tr><tr><th>Unit Cost</th><td>${money(i.cost)}</td></tr><tr><th>Total Value</th><td>${money(i.qty*i.cost)}</td></tr><tr><th>Supplier</th><td>${i.supplier||'-'}</td></tr><tr><th>Location</th><td>${i.location||'-'}</td></tr><tr><th>Status</th><td>${invStatus(i)}</td></tr></table><p>Printed: ${new Date().toLocaleString()}</p><script>print()<\/script><script src='assets/js/v12.js'><\/script></body></html>`); w.document.close();}
+function exportInventoryCSV(){let rows=filterInventory();let csv='Item,Category,Quantity,Unit Cost,Total Value,Minimum,Supplier,Location,Status\n'+rows.map(i=>`"${i.name}","${i.category}",${i.qty},${i.cost},${i.qty*i.cost},${i.min},"${i.supplier||''}","${i.location||''}","${invStatus(i)}"`).join('\n');let blob=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='basotech-inventory-report.csv';a.click();log('Inventory CSV exported','Inventory')}
+renderInventoryPro();
+</script><script src='assets/js/v12.js'><\/script></body></html>

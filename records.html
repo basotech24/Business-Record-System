@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Records - BASOTECH BOS</title><link rel='stylesheet' href='assets/css/style.css'><link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head><body class='records-page'><script src='assets/js/app.js'></script><script>enforce();layout('records')</script>
+<div class='record-print-header'>
+  <h2 data-business-name>BASOTECH ICT SOLUTIONS</h2>
+  <p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p>
+  <h3>Business Records Report</h3>
+  <p>Printed By: <script>document.write(current()?.name||'')</script> • Printed On: <script>document.write(new Date().toLocaleString())</script></p>
+</div>
+
+<div class='records-head no-print'>
+  <div>
+    <span class='portal-tag'>Transaction Management Center</span>
+    <h1>Records</h1>
+    <p class='muted'>Search, filter, print, edit, duplicate, and audit all business transactions.</p>
+  </div>
+  <div class='records-actions'>
+    <button class='btn' onclick="location.href='add-record.html'">➕ Add Record</button>
+    <button class='btn secondary' onclick='printRecordsReport()'>🖨 Print</button>
+    <button class='btn secondary' onclick='exportRecordsFiltered()'>📊 Export CSV/Excel</button>
+  </div>
+</div>
+
+<div class='cards' id='recCards'></div>
+
+<div class='tabs records-tabs no-print'>
+  <button class='tab active' data-period='daily' onclick="setRecordsPeriod('daily')">📅 Daily</button>
+  <button class='tab' data-period='weekly' onclick="setRecordsPeriod('weekly')">📆 Weekly</button>
+  <button class='tab' data-period='monthly' onclick="setRecordsPeriod('monthly')">🗓 Monthly</button>
+  <button class='tab' data-period='annual' onclick="setRecordsPeriod('annual')">📊 Annual</button>
+  <button class='tab' data-period='custom' onclick="setRecordsPeriod('custom')">📂 Custom</button>
+</div>
+
+<div class='custom-date-row no-print' id='customDateRow'>
+  <input type='date' id='recFrom'>
+  <input type='date' id='recTo'>
+  <button class='btn small' onclick='renderRecordsPro()'>Apply</button>
+</div>
+
+<div class='filters-pro no-print'>
+  <input id='recSearch' oninput='renderRecordsPro()' placeholder='Search receipt, customer, phone, service, staff...'>
+  <select id='recServiceFilter' onchange='renderRecordsPro()'></select>
+  <select id='recStaffFilter' onchange='renderRecordsPro()'></select>
+  <select id='recPayFilter' onchange='renderRecordsPro()'><option value=''>All Payments</option><option>Cash</option><option>Transfer</option><option>POS</option><option>Other</option></select>
+  <select id='recStatusFilter' onchange='renderRecordsPro()'><option value=''>All Status</option><option>Paid</option><option>Debt</option></select>
+</div>
+
+<div class='card table-wrap records-main-scroll'>
+  <table id='recordsTablePro'></table>
+</div>
+
+<div class='records-charts' id='recordsCharts'></div>
+
+<div class='section'>
+  <div class='card deleted-zone'>
+    <h2>🗑 Deleted Records History</h2>
+    <p class='muted'>Deleted records are kept here for accountability and can be restored by Admin/Super Admin.</p>
+    <div class='table-wrap records-history-scroll' id='deletedRecords'></div>
+  </div>
+  <div class='card'>
+    <h2>✏️ Edit Requests</h2>
+    <p class='muted'>Staff correction requests appear here for admin approval.</p>
+    <div class='table-wrap records-history-scroll' id='editRequests'></div>
+  </div>
+</div>
+
+<div class='drawer-overlay' id='drawerOverlay' onclick='closeRecordDrawer()'></div>
+<div class='record-drawer' id='recordDrawer'></div>
+<script>endLayout();initRecordsPro();</script><script src='assets/js/v12.js'></script></body></html>

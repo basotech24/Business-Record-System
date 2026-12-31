@@ -1,0 +1,206 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Services - BASOTECH BOS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+<link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body class='services-page'>
+<script src="assets/js/app.js"></script>
+<script>enforce();layout('services')</script>
+
+<div class="print-header"><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class="page-head-pro">
+  <div>
+    <span class="badge ok">Service Management Center</span>
+    <h1>Services</h1>
+    <p class="muted">Manage services, prices, fixed expenses, profitability, active status, archived services and service performance.</p>
+  </div>
+  <div class="head-meta">
+    <div><b id="metaActive">0</b><small>Active Services</small></div>
+    <div><b id="metaDisabled">0</b><small>Disabled</small></div>
+    <div><b id="metaArchived">0</b><small>Archived</small></div>
+  </div>
+</div>
+
+<div class="grid cards">
+  <div class="card kpi"><div class="kpi-icon">🛠️</div><h3>Total Services</h3><h2 id="cardTotal">0</h2></div>
+  <div class="card kpi"><div class="kpi-icon">💰</div><h3>Service Revenue</h3><h2 id="cardRevenue">₦0</h2></div>
+  <div class="card kpi"><div class="kpi-icon">📈</div><h3>Service Profit</h3><h2 id="cardProfit">₦0</h2></div>
+  <div class="card kpi"><div class="kpi-icon">⭐</div><h3>Most Used</h3><h2 id="cardMostUsed" style="font-size:20px">None</h2></div>
+</div>
+
+<div class="section service-pro-section">
+  <div class="card form-card">
+    <div class="section-title-row">
+      <h2>➕ Add / Edit Service</h2>
+      <span class="badge warn" id="roleHint">Admin Control</span>
+    </div>
+    <input type="hidden" id="editServiceId">
+    <div class="grid two">
+      <input id="sName" placeholder="Service Name">
+      <select id="sCat">
+        <option value="Printing">Printing</option>
+        <option value="Online Services">Online Services</option>
+        <option value="Identity Services">Identity Services</option>
+        <option value="Graphic Design">Graphic Design</option>
+        <option value="Admissions">Admissions</option>
+        <option value="Government Services">Government Services</option>
+        <option value="Other">Other</option>
+      </select>
+      <input id="sPrice" type="number" placeholder="Selling Price" oninput="previewServiceProfit()">
+      <input id="sExp" type="number" placeholder="Fixed Expense" oninput="previewServiceProfit()">
+      <input id="sMin" type="number" placeholder="Minimum Selling Price">
+      <input id="sTime" placeholder="Processing Time e.g. 10 minutes">
+    </div>
+    <textarea id="sNotes" placeholder="Service notes / staff instruction"></textarea>
+    <div class="summary-box">
+      <div><span>Profit Per Unit</span><b id="profitPreview">₦0</b></div>
+      <div><span>Profit Margin</span><b id="marginPreview">0%</b></div>
+    </div>
+    <div class="actions-row">
+      <button class="btn" onclick="saveServicePro()">Save Service</button>
+      <button class="btn secondary" onclick="clearServiceForm()">Clear Form</button>
+    </div>
+    <p class="muted">Staff can view services only. Admins can add, edit, enable/disable and remove services.</p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Service Quick Calculator</h2>
+    <p class="muted">The fixed expense is locked for staff and used automatically in Add Record. Profit is calculated as Selling Price minus Fixed Expense.</p>
+    <div class="summary-box">
+      <div><span>Excellent Margin</span><b class="good-text">70%+</b></div>
+      <div><span>Good Margin</span><b>40% - 69%</b></div>
+      <div><span>Low Margin</span><b class="warn-text">Below 40%</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title-row">
+    <h2>Service Directory</h2>
+    <div class="records-tools no-print">
+      <input id="svcSearch" placeholder="Search service..." oninput="renderServicesPro()">
+      <select id="svcCatFilter" onchange="renderServicesPro()"><option value="">All Categories</option></select>
+      <select id="svcStatusFilter" onchange="renderServicesPro()"><option value="active">Active</option><option value="disabled">Disabled</option><option value="archived">Archived</option><option value="all">All</option></select>
+      <button class="btn secondary small" onclick="print()">Print</button>
+    </div>
+  </div>
+  <div class="table-wrap vertical-table-scroll service-directory-scroll"><table id="svcTable"></table></div>
+</div>
+
+<div class="section">
+  <div class="card">
+    <h2>📈 Service Statistics</h2>
+    <div id="svcStats" class="mini-list"></div>
+  </div>
+  <div class="card">
+    <h2>📜 Service History</h2>
+    <div id="svcHistory" class="mini-list"></div>
+  </div>
+</div>
+
+<script>
+endLayout();
+
+function serviceUsageMap(){
+  const records=load('records',[]).filter(r=>!r.deleted); const map={};
+  records.forEach(r=>{const key=r.serviceId||r.service; if(!key)return; if(!map[key])map[key]={count:0,revenue:0,expense:0,profit:0,last:''}; map[key].count++; map[key].revenue+=Number(r.amount||r.total||r.collect||0); map[key].expense+=Number(r.expense||r.totalExpense||0); map[key].profit+=Number(r.profit||0); map[key].last=r.date||r.time||'';});
+  return map;
+}
+function normalizeService(s){
+  if(typeof s.price==='string')s.price=Number(s.price)||0; if(typeof s.expense==='string')s.expense=Number(s.expense)||0; if(!s.code)s.code='SRV-'+gid(); if(s.active===undefined)s.active=true; return s;
+}
+function canManageServices(){ return isAdmin(); }
+function renderCategoryFilter(){
+  const sel=document.getElementById('svcCatFilter'); if(!sel)return; const current=sel.value;
+  const cats=[...new Set(load('services').map(s=>normalizeService(s).category||'Other'))].sort();
+  sel.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join(''); sel.value=current;
+}
+function serviceStatus(s){return s.archived?'Archived':(s.active?'Active':'Disabled')}
+function profitClass(price,expense){const margin=price?((price-expense)/price)*100:0; return margin>=70?'ok':(margin>=40?'warn':'bad')}
+function renderServicesPro(){
+  let services=load('services').map(normalizeService); save('services',services);
+  const usage=serviceUsageMap();
+  const q=(document.getElementById('svcSearch')?.value||'').toLowerCase();
+  const cat=document.getElementById('svcCatFilter')?.value||'';
+  const status=document.getElementById('svcStatusFilter')?.value||'active';
+  let filtered=services.filter(s=>{
+    const text=(s.name+' '+s.category+' '+(s.code||'')).toLowerCase();
+    const st=serviceStatus(s).toLowerCase();
+    if(q && !text.includes(q))return false;
+    if(cat && s.category!==cat)return false;
+    if(status!=='all' && st!==status)return false;
+    return true;
+  });
+  const rows=filtered.map(s=>{
+    const u=usage[s.id]||usage[s.name]||{count:0,revenue:0,expense:0,profit:0};
+    const profit=(Number(s.price)||0)-(Number(s.expense)||0); const margin=s.price?Math.round((profit/s.price)*100):0;
+    const badge=s.archived?'status-deleted':(s.active?'status-paid':'status-pending');
+    const disabled=!canManageServices()?'disabled':'';
+    const enableText=s.active?'Disable':'Enable';
+    return `<tr>
+      <td><b>${s.code||''}</b></td>
+      <td><span style="font-size:20px">${serviceIcon(s.category)}</span> <b>${s.name}</b><br><small class="muted">${s.processingTime||s.time||'No time set'}</small></td>
+      <td>${s.category||'Other'}</td>
+      <td>${money(s.price)}</td>
+      <td>${money(s.expense)}</td>
+      <td><b>${money(profit)}</b><br><span class="badge ${profitClass(s.price,s.expense)}">${margin}% margin</span></td>
+      <td><span class="badge ${badge}">${serviceStatus(s)}</span></td>
+      <td>${u.count}</td>
+      <td>${money(u.revenue)}</td>
+      <td class="no-print">
+        <button class="btn secondary small" onclick="viewService('${s.id}')">View</button>
+        <button class="btn small" ${disabled} onclick="editService('${s.id}')">Edit</button>
+        <button class="btn secondary small" ${disabled} onclick="toggleServicePro('${s.id}')">${enableText}</button>
+        ${s.archived?`<button class="btn green small" ${disabled} onclick="restoreService('${s.id}')">Restore</button>`:`<button class="btn red small" ${disabled} onclick="removeServicePro('${s.id}')">Remove</button>`}
+      </td>
+    </tr>`;
+  }).join('');
+  svcTable.innerHTML='<tr><th>Code</th><th>Service</th><th>Category</th><th>Price</th><th>Expense</th><th>Profit</th><th>Status</th><th>Used</th><th>Revenue</th><th class="no-print">Actions</th></tr>'+rows;
+  renderServicesMeta(services,usage); renderServiceStats(services,usage); renderServiceHistory();
+}
+function serviceIcon(cat){cat=(cat||'').toLowerCase(); if(cat.includes('print'))return '🖨️'; if(cat.includes('identity'))return '🆔'; if(cat.includes('graphic')||cat.includes('design'))return '🎨'; if(cat.includes('admission'))return '🎓'; if(cat.includes('government'))return '🏛️'; if(cat.includes('online'))return '🌐'; return '🛠️'}
+function renderServicesMeta(services,usage){
+  const active=services.filter(s=>s.active&&!s.archived).length, disabled=services.filter(s=>!s.active&&!s.archived).length, archived=services.filter(s=>s.archived).length;
+  metaActive.textContent=active; metaDisabled.textContent=disabled; metaArchived.textContent=archived; cardTotal.textContent=services.length;
+  let revenue=0, profit=0, most='None', mostCount=-1; services.forEach(s=>{const u=usage[s.id]||usage[s.name]||{}; revenue+=Number(u.revenue||0); profit+=Number(u.profit||0); if((u.count||0)>mostCount){most=s.name; mostCount=u.count||0}});
+  cardRevenue.textContent=money(revenue); cardProfit.textContent=money(profit); cardMostUsed.textContent=most;
+  document.getElementById('roleHint').textContent=canManageServices()?'Admin Control':'View Only';
+}
+function renderServiceStats(services,usage){
+  let ranked=services.map(s=>{const u=usage[s.id]||usage[s.name]||{count:0,revenue:0,profit:0};return {s,u}}).sort((a,b)=>(b.u.profit||0)-(a.u.profit||0)).slice(0,5);
+  svcStats.innerHTML=ranked.map(x=>`<div class="mini-row"><span><b>${x.s.name}</b><small>${x.u.count||0} transactions • ${x.s.category}</small></span><b>${money(x.u.profit||0)}</b></div>`).join('') || '<p class="muted">No service statistics yet.</p>';
+}
+function renderServiceHistory(){
+  const h=load('audit').filter(a=>(a.module||'').toLowerCase().includes('service')).slice(0,8);
+  svcHistory.innerHTML=h.map(a=>`<div class="mini-row"><span><b>${a.action}</b><small>${a.time} • ${a.user}</small></span><small>${a.details||''}</small></div>`).join('') || '<p class="muted">No service changes yet.</p>';
+}
+function previewServiceProfit(){
+  const p=Number(sPrice.value)||0, e=Number(sExp.value)||0, prof=p-e, margin=p?Math.round((prof/p)*100):0;
+  profitPreview.textContent=money(prof); marginPreview.textContent=margin+'%';
+}
+function clearServiceForm(){editServiceId.value=''; sName.value=''; sCat.value='Printing'; sPrice.value=''; sExp.value=''; sMin.value=''; sTime.value=''; sNotes.value=''; previewServiceProfit();}
+function saveServicePro(){
+  if(!canManageServices()){showAlert('error','Permission Denied','Staff can only view services.');return;}
+  const name=sName.value.trim(), price=Number(sPrice.value)||0, expense=Number(sExp.value)||0;
+  if(!name||!price){showAlert('error','Missing Service','Service name and selling price are required.');return;}
+  if(price<expense && !isSuper()){showAlert('error','Invalid Price','Selling price cannot be lower than fixed expense.');return;}
+  let a=load('services').map(normalizeService); const id=editServiceId.value;
+  const duplicate=a.find(s=>s.name.toLowerCase()===name.toLowerCase() && s.id!==id && !s.archived);
+  if(duplicate){showAlert('warning','Duplicate Service','A service with this name already exists.');return;}
+  if(id){let s=a.find(x=>x.id===id); if(!s)return; const old=JSON.stringify({name:s.name,price:s.price,expense:s.expense,active:s.active}); Object.assign(s,{name,category:sCat.value,price,expense,minPrice:Number(sMin.value)||0,processingTime:sTime.value,notes:sNotes.value,updatedAt:new Date().toLocaleString(),updatedBy:current()?.name}); log('Service edited','Services',`${s.name} | Old: ${old}`); showAlert('success','Service Updated','Service information has been updated.');}
+  else {a.unshift({id:gid(),code:'SRV-'+String(a.length+1).padStart(4,'0'),name,category:sCat.value,price,expense,minPrice:Number(sMin.value)||0,processingTime:sTime.value,notes:sNotes.value,active:true,archived:false,createdAt:new Date().toLocaleString(),createdBy:current()?.name}); log('Service added','Services',name); showAlert('success','Service Added','Service saved and is now available in Add Record.');}
+  save('services',a); clearServiceForm(); renderCategoryFilter(); renderServicesPro();
+}
+function editService(id){let s=load('services').find(x=>x.id===id); if(!s)return; editServiceId.value=s.id; sName.value=s.name; sCat.value=s.category||'Other'; sPrice.value=s.price; sExp.value=s.expense; sMin.value=s.minPrice||''; sTime.value=s.processingTime||''; sNotes.value=s.notes||''; previewServiceProfit(); scrollTo({top:0,behavior:'smooth'});}
+function toggleServicePro(id){if(!canManageServices())return showAlert('error','Permission Denied','Only Admin can change service status.'); let a=load('services');let s=a.find(x=>x.id===id); if(!s)return; s.active=!s.active; s.updatedAt=new Date().toLocaleString(); save('services',a); log(s.active?'Service enabled':'Service disabled','Services',s.name); showAlert('success','Status Updated',`${s.name} is now ${s.active?'active':'disabled'}.`); renderServicesPro();}
+function removeServicePro(id){if(!canManageServices())return showAlert('error','Permission Denied','Only Admin can remove services.'); let records=load('records'); let a=load('services');let s=a.find(x=>x.id===id); if(!s)return; const used=records.some(r=>r.serviceId===id || r.service===s.name); confirmBox('Remove Service',`Are you sure you want to remove ${s.name}? ${used?'It has records, so it will be archived.':'It will be archived and can be restored.'}`,()=>{s.archived=true;s.active=false;s.archivedAt=new Date().toLocaleString();s.archivedBy=current()?.name;save('services',a);log('Service removed/archived','Services',s.name);showAlert('success','Service Removed','The service has been moved to archived services.');renderCategoryFilter();renderServicesPro();});}
+function restoreService(id){if(!canManageServices())return; let a=load('services');let s=a.find(x=>x.id===id); if(!s)return; s.archived=false;s.active=true;s.restoredAt=new Date().toLocaleString();save('services',a);log('Service restored','Services',s.name);showAlert('success','Service Restored','The service is active again.');renderCategoryFilter();renderServicesPro();}
+function viewService(id){let s=load('services').find(x=>x.id===id); if(!s)return; const u=serviceUsageMap()[id]||serviceUsageMap()[s.name]||{count:0,revenue:0,expense:0,profit:0}; showAlert('info',s.name,`Category: ${s.category||'Other'}\nPrice: ${money(s.price)}\nExpense: ${money(s.expense)}\nTimes Used: ${u.count||0}\nRevenue: ${money(u.revenue||0)}\nProfit: ${money(u.profit||0)}`);}
+
+renderCategoryFilter(); renderServicesPro(); previewServiceProfit();
+</script>
+<script src='assets/js/v12.js'></script></body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Notifications Pro</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .notif-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+    .notif-header h1{margin:6px 0 6px;font-size:34px}
+    .notif-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .notif-tools input,.notif-tools select{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text)}
+    .notif-layout{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-top:18px}
+    .category-list{display:grid;gap:9px}
+    .cat-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--bg);color:var(--text);font-weight:800;text-align:left}
+    .cat-btn.active,.cat-btn:hover{background:linear-gradient(90deg,rgba(21,94,239,.12),rgba(15,159,110,.08));color:var(--brand);border-color:rgba(21,94,239,.28)}
+    .notif-list{display:grid;gap:12px}
+    .notif-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+    .notif-item.unread{border-color:rgba(21,94,239,.38);background:linear-gradient(135deg,rgba(21,94,239,.06),rgba(15,159,110,.04))}
+    .notif-icon{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:24px;background:var(--bg);border:1px solid var(--border)}
+    .notif-body h3{margin:0 0 5px;font-size:16px}.notif-body p{margin:0;color:var(--muted);line-height:1.45}.notif-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.notif-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.notif-empty{text-align:center;padding:45px;color:var(--muted)}
+    .notif-modal{width:min(760px,94vw);text-align:left;max-height:90vh;overflow:auto}.notif-modal .modal-icon{text-align:left}.notif-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notif-grid div{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--bg)}.notif-grid small{display:block;color:var(--muted);font-weight:900;margin-bottom:4px}.action-center{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    @media(max-width:1000px){.notif-layout{grid-template-columns:1fr}.notif-item{grid-template-columns:1fr}.notif-actions{justify-content:flex-start}.notif-grid{grid-template-columns:1fr}}
+  </style>
+<link rel='stylesheet' href='assets/css/v12.css'><link rel="stylesheet" href="assets/css/bos-system-audit-fixes.css"></head>
+<body>
+<script src="assets/js/app.js"></script>
+<script>enforce();layout('notifications')</script>
+<div class="print-header"><h2 data-business-name>BASOTECH ICT SOLUTIONS</h2><p>Opposite First Gate, Gombe State University, Gombe State<br>Phone: 07088914893 • Email: basotechictsolutions@gmail.com</p></div>
+
+<div class="notif-header">
+  <div>
+    <span class="badge ok">🔔 Business Action Center</span>
+    <h1>Notifications Pro</h1>
+    <p class="muted">Track alerts, approvals, tasks, payroll, stock, security and system messages.</p>
+  </div>
+  <div class="notif-tools no-print">
+    <input id="notifSearch" placeholder="Search notifications..." oninput="renderNotifications()">
+    <select id="priorityFilter" onchange="renderNotifications()">
+      <option value="all">All Priority</option><option>Critical</option><option>High</option><option>Normal</option><option>Information</option><option>Success</option>
+    </select>
+    <select id="statusFilter" onchange="renderNotifications()">
+      <option value="all">All Status</option><option value="unread">Unread</option><option value="read">Read</option><option value="archived">Archived</option>
+    </select>
+    <button class="btn small" onclick="markAllRead()">Mark All Read</button>
+  </div>
+</div>
+
+<div class="cards" id="notifCards"></div>
+
+<div class="notif-layout">
+  <div class="card no-print">
+    <h2>Categories</h2>
+    <p class="muted">Filter alerts by business module.</p>
+    <div class="category-list" id="categoryList"></div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="section-title-row">
+        <div><h2 style="margin:0">Notification List</h2><p class="muted" style="margin:5px 0 0">Actionable messages for the current user role.</p></div>
+        <div class="no-print">
+          <button class="btn small secondary" onclick="printNotifications()">Print</button>
+          <button class="btn small secondary" onclick="exportNotificationsCSV()">Export CSV</button>
+        </div>
+      </div>
+      <div class="notif-list" id="notifList" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="notifModalOverlay">
+  <div class="modal notif-modal">
+    <div id="notifModalContent"></div>
+  </div>
+</div>
+
+<script>
+const categories=[['All','📌'],['Tasks','✅'],['Payroll','💵'],['Staff Registration','👥'],['Delete Requests','🗑'],['Edit Requests','✏️'],['Inventory','📦'],['Expenses','💸'],['Reports','📊'],['Customers','👤'],['Security','🔒'],['Backup','💾'],['Settings','⚙️'],['System','🏢']];
+let activeCategory='All';
+function seedNotifications(){
+  let n=load('notifications',[]);
+  if(n.length) return;
+  n=[
+    {id:gid(),time:new Date().toLocaleString(),title:'Welcome to Notifications Pro',msg:'Your business alerts and approvals will appear here.',type:'System',priority:'Information',to:'all',read:false,archived:false,related:'dashboard.html'},
+    {id:gid(),time:new Date().toLocaleString(),title:'Low stock: A4 Paper',msg:'A4 Paper is near the minimum stock level. Review inventory.',type:'Inventory',priority:'High',to:'admin',read:false,archived:false,related:'inventory.html'},
+    {id:gid(),time:new Date().toLocaleString(),title:'Daily backup reminder',msg:'Create today\'s backup before closing business day.',type:'Backup',priority:'Normal',to:'admin',read:false,archived:false,related:'backup.html'},
+    {id:gid(),time:new Date().toLocaleString(),title:'Task review pending',msg:'A completed task may require admin review.',type:'Tasks',priority:'Normal',to:'admin',read:false,archived:false,related:'tasks.html'}
+  ];
+  save('notifications',n);
+}
+function canSeeNotif(x){
+  const u=current();
+  if(!u) return false;
+  if(isAdmin()) return true;
+  return x.to==='all' || x.to===u.username || x.to===u.name || x.assignedTo===u.name;
+}
+function priorityBadge(p){
+  if(p==='Critical') return '<span class="badge red">Critical</span>';
+  if(p==='High') return '<span class="badge orange">High</span>';
+  if(p==='Success') return '<span class="badge green">Success</span>';
+  if(p==='Information') return '<span class="badge">Info</span>';
+  return '<span class="badge warn">Normal</span>';
+}
+function typeIcon(t){return (categories.find(c=>c[0]===t)||['','🔔'])[1]}
+function getVisible(){
+  const q=(notifSearch?.value||'').toLowerCase();
+  const pf=priorityFilter?.value||'all';
+  const sf=statusFilter?.value||'all';
+  return load('notifications',[]).filter(canSeeNotif).filter(x=>{
+    if(activeCategory!=='All' && x.type!==activeCategory) return false;
+    if(pf!=='all' && x.priority!==pf) return false;
+    if(sf==='unread' && x.read) return false;
+    if(sf==='read' && !x.read) return false;
+    if(sf==='archived' && !x.archived) return false;
+    if(sf!=='archived' && x.archived) return false;
+    return !q || (x.title+' '+x.msg+' '+x.type+' '+(x.sender||'')).toLowerCase().includes(q);
+  });
+}
+function renderCards(){
+  const all=load('notifications',[]).filter(canSeeNotif);
+  const unread=all.filter(x=>!x.read&&!x.archived).length;
+  const read=all.filter(x=>x.read&&!x.archived).length;
+  const high=all.filter(x=>['Critical','High'].includes(x.priority)&&!x.archived).length;
+  const pending=all.filter(x=>['Staff Registration','Delete Requests','Edit Requests','Payroll','Tasks'].includes(x.type)&&!x.read&&!x.archived).length;
+  const arch=all.filter(x=>x.archived).length;
+  notifCards.innerHTML=[['🔔','Total Notifications',all.length],['📩','Unread',unread],['✅','Read',read],['⚠️','High Priority',high],['📌','Pending Actions',pending],['📂','Archived',arch]].map(c=>`<div class="card kpi"><div class="kpi-icon">${c[0]}</div><h3>${c[1]}</h3><div class="metric">${c[2]}</div></div>`).join('');
+}
+function renderCategories(){
+  const all=load('notifications',[]).filter(canSeeNotif);
+  categoryList.innerHTML=categories.map(c=>{
+    const count=c[0]==='All'?all.filter(x=>!x.archived).length:all.filter(x=>x.type===c[0]&&!x.archived).length;
+    return `<button class="cat-btn ${activeCategory===c[0]?'active':''}" onclick="activeCategory='${c[0]}';renderNotifications()"><span>${c[1]} ${c[0]}</span><b>${count}</b></button>`;
+  }).join('');
+}
+function renderNotifications(){
+  renderCards(); renderCategories();
+  const list=getVisible();
+  if(!list.length){notifList.innerHTML='<div class="notif-empty">🔔<h3>No notifications found</h3><p>New business alerts will appear here.</p></div>';return}
+  notifList.innerHTML=list.map(x=>`<div class="notif-item ${!x.read?'unread':''}">
+    <div class="notif-icon">${typeIcon(x.type)}</div>
+    <div class="notif-body"><h3>${x.title}</h3><p>${x.msg}</p><div class="notif-meta">${priorityBadge(x.priority||'Normal')}<span class="badge">${x.type}</span><span class="badge ${x.read?'ok':'warn'}">${x.read?'Read':'Unread'}</span><span class="muted">${x.time}</span></div></div>
+    <div class="notif-actions no-print"><button class="btn small" onclick="viewNotification('${x.id}')">View</button><button class="btn small secondary" onclick="toggleRead('${x.id}')">${x.read?'Unread':'Read'}</button><button class="btn small secondary" onclick="openRelated('${x.id}')">Open</button><button class="btn small gray" onclick="archiveNotification('${x.id}')">${x.archived?'Restore':'Archive'}</button></div>
+  </div>`).join('');
+}
+function updateNotification(id,fn){let n=load('notifications',[]); n=n.map(x=>x.id===id?fn(x):x); save('notifications',n); renderNotifications();}
+function toggleRead(id){updateNotification(id,x=>({...x,read:!x.read})); log('NOTIFICATION','Toggled read status');}
+function archiveNotification(id){updateNotification(id,x=>({...x,archived:!x.archived})); log('NOTIFICATION','Archived/restored notification');}
+function markAllRead(){let n=load('notifications',[]).map(x=>canSeeNotif(x)?({...x,read:true}):x); save('notifications',n); log('NOTIFICATION','Marked notifications read'); renderNotifications(); showModal('✅','Notifications Updated','All visible notifications have been marked as read.');}
+function openRelated(id){const x=load('notifications',[]).find(a=>a.id===id); if(x?.related){location.href=x.related}else showModal('ℹ️','No Related Page','This notification has no linked page.');}
+function viewNotification(id){
+  const x=load('notifications',[]).find(a=>a.id===id); if(!x)return;
+  updateNotification(id,a=>({...a,read:true}));
+  notifModalContent.innerHTML=`<div class="modal-icon">${typeIcon(x.type)}</div><h2>${x.title}</h2><p class="muted">${x.msg}</p><div class="notif-grid" style="margin-top:14px">
+    <div><small>Category</small><b>${x.type}</b></div><div><small>Priority</small><b>${x.priority||'Normal'}</b></div><div><small>Date & Time</small><b>${x.time}</b></div><div><small>Status</small><b>${x.read?'Read':'Unread'}</b></div><div><small>Sender</small><b>${x.sender||'System'}</b></div><div><small>Receiver</small><b>${x.to||'All'}</b></div></div>
+    <div class="action-center"><button class="btn" onclick="openRelated('${x.id}')">Open Related Page</button><button class="btn secondary" onclick="archiveNotification('${x.id}');closeNotifModal()">${x.archived?'Restore':'Archive'}</button><button class="btn gray" onclick="closeNotifModal()">Close</button></div>`;
+  notifModalOverlay.classList.add('show');
+}
+function closeNotifModal(){notifModalOverlay.classList.remove('show')}
+notifModalOverlay.addEventListener('click',e=>{if(e.target.id==='notifModalOverlay')closeNotifModal()});
+function printNotifications(){window.print()}
+function exportNotificationsCSV(){
+  const rows=getVisible(); let csv='Time,Category,Priority,Title,Message,Status\n'+rows.map(x=>`"${x.time}","${x.type}","${x.priority||'Normal'}","${x.title}","${x.msg}","${x.read?'Read':'Unread'}"`).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='basotech-notifications.csv';a.click();
+}
+seedNotifications(); renderNotifications();
+</script>
+<script>endLayout();</script>
+<script src='assets/js/v12.js'></script></body>
+</html>
